@@ -1076,55 +1076,6 @@ ue_material_instance_dynamic_set_scalar_parameter_value(
   return s7_t(s7);
 }
 
-static auto const name_umg_image_set_brush_from_texture
-                    = "umg-image-set-brush-from-texture";
-static auto            umg_image_set_brush_from_texture(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argimage = scheme_arg_typed_mut_or_error<UImage>(
-    s7, s7_car(args), 1, "image");
-  if (argimage.index() == 1)
-    return std::get<1>(argimage).pointer;
-  auto const image = std::get<0>(argimage);
-  if (!image)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argtexture = scheme_arg_typed_mut_or_error<UTexture2D>(
-    s7, s7_cadr(args), 2, "texture");
-  if (argtexture.index() == 1)
-    return std::get<1>(argtexture).pointer;
-  auto const texture = std::get<0>(argtexture);
-  if (!texture)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argmatch = scheme_arg_boolean_or_error(
-    s7, s7_caddr(args), 3, "match");
-  if (argmatch.index() == 1)
-    return std::get<1>(argmatch).pointer;
-  image->SetBrushFromTexture(texture, std::get<0>(argmatch));
-  return s7_t(s7);
-}
-
-static auto const name_umg_panel_widget_get_child_at
-                    = "umg-panel-widget-get-child-at";
-static auto            umg_panel_widget_get_child_at(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argpanel = scheme_arg_typed_or_error<UPanelWidget>(
-    s7, s7_car(args), 1, "panel");
-  if (argpanel.index() == 1)
-    return std::get<1>(argpanel).pointer;
-  auto const panel = std::get<0>(argpanel);
-  if (!panel || !panel->CanHaveMultipleChildren())
-    return s7_f(s7); // ### TODO: INDICATE ERROR
-  auto const argindex = scheme_arg_integer_or_error(
-    s7, s7_cadr(args), 2, "index");
-  if (argindex.index() == 1)
-    return std::get<1>(argindex).pointer;
-  auto const index = std::get<0>(argindex);
-  if (index >= panel->GetChildrenCount())
-    return s7_f(s7); // ### TODO: INDICATE ERROR
-  return s7_make_c_pointer(s7, panel->GetChildAt(index));
-}
-
 static auto const name_ue_primitive_component_add_force
                     = "ue-primitive-component-add-force";
 static auto            ue_primitive_component_add_force(
@@ -1352,21 +1303,6 @@ static auto            ue_uobject_get_display_name(
     *UKismetSystemLibrary::GetDisplayName(uobject)));
 }
 
-static auto const name_umg_user_widget_get_root_widget
-                    = "umg-user-widget-get-root-widget";
-static auto            umg_user_widget_get_root_widget(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argwid = scheme_arg_typed_or_error<UUserWidget>(
-    s7, s7_car(args), 1, "widget");
-  if (argwid.index() == 1)
-    return std::get<1>(argwid).pointer;
-  auto const widget = std::get<0>(argwid);
-  return widget
-    ? s7_make_c_pointer(s7, widget->GetRootWidget())
-    : s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-}
-
 static auto const name_ue_vector_angles_euler
                     = "ue-vector-angles-euler";
 static auto            ue_vector_angles_euler(
@@ -1500,6 +1436,70 @@ static auto            ue_world_ray_hit(
         s7_make_c_pointer(s7, res.Component.Get()),
         s7_make_real(     s7, res.Distance))
     : s7_f(               s7);
+}
+
+static auto const name_umg_image_set_brush_from_texture
+                    = "umg-image-set-brush-from-texture";
+static auto            umg_image_set_brush_from_texture(
+  s7_scheme * s7, s7_pointer args
+) -> s7_pointer {
+  auto const argimage = scheme_arg_typed_mut_or_error<UImage>(
+    s7, s7_car(args), 1, "image");
+  if (argimage.index() == 1)
+    return std::get<1>(argimage).pointer;
+  auto const image = std::get<0>(argimage);
+  if (!image)
+    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+  auto const argtexture = scheme_arg_typed_mut_or_error<UTexture2D>(
+    s7, s7_cadr(args), 2, "texture");
+  if (argtexture.index() == 1)
+    return std::get<1>(argtexture).pointer;
+  auto const texture = std::get<0>(argtexture);
+  if (!texture)
+    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+  auto const argmatch = scheme_arg_boolean_or_error(
+    s7, s7_caddr(args), 3, "match");
+  if (argmatch.index() == 1)
+    return std::get<1>(argmatch).pointer;
+  image->SetBrushFromTexture(texture, std::get<0>(argmatch));
+  return s7_t(s7);
+}
+
+static auto const name_umg_panel_widget_get_child_at
+                    = "umg-panel-widget-get-child-at";
+static auto            umg_panel_widget_get_child_at(
+  s7_scheme * s7, s7_pointer args
+) -> s7_pointer {
+  auto const argpanel = scheme_arg_typed_or_error<UPanelWidget>(
+    s7, s7_car(args), 1, "panel");
+  if (argpanel.index() == 1)
+    return std::get<1>(argpanel).pointer;
+  auto const panel = std::get<0>(argpanel);
+  if (!panel || !panel->CanHaveMultipleChildren())
+    return s7_f(s7); // ### TODO: INDICATE ERROR
+  auto const argindex = scheme_arg_integer_or_error(
+    s7, s7_cadr(args), 2, "index");
+  if (argindex.index() == 1)
+    return std::get<1>(argindex).pointer;
+  auto const index = std::get<0>(argindex);
+  if (index >= panel->GetChildrenCount())
+    return s7_f(s7); // ### TODO: INDICATE ERROR
+  return s7_make_c_pointer(s7, panel->GetChildAt(index));
+}
+
+static auto const name_umg_user_widget_get_root_widget
+                    = "umg-user-widget-get-root-widget";
+static auto            umg_user_widget_get_root_widget(
+  s7_scheme * s7, s7_pointer args
+) -> s7_pointer {
+  auto const argwid = scheme_arg_typed_or_error<UUserWidget>(
+    s7, s7_car(args), 1, "widget");
+  if (argwid.index() == 1)
+    return std::get<1>(argwid).pointer;
+  auto const widget = std::get<0>(argwid);
+  return widget
+    ? s7_make_c_pointer(s7, widget->GetRootWidget())
+    : s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
 }
 
 static auto function_help_string(
