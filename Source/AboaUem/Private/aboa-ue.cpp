@@ -1076,6 +1076,31 @@ ue_material_instance_dynamic_set_scalar_parameter_value(
   return s7_t(s7);
 }
 
+static auto const name_ue_player_controller_possess
+                    = "ue-player-controller-possess";
+static auto            ue_player_controller_possess(
+  s7_scheme * s7, s7_pointer args
+) -> s7_pointer {
+  auto const world = CurrentPlayWorld();
+  if (!world)
+    return s7_f(s7);
+  auto const argindex = scheme_arg_integer_or_error(
+    s7, s7_car(args), 1, "index");
+  if (argindex.index() == 1) // !!! scheme_arg_typed_or_error already checks for null
+    return std::get<1>(argindex).pointer;
+  auto const argpawn = scheme_arg_typed_or_error<APawn>(
+    s7, s7_cadr(args), 2, "pawn");
+  if (argpawn.index() == 1) // !!! scheme_arg_typed_or_error already checks for null
+    return std::get<1>(argpawn).pointer;
+  auto const pawn = std::get<0>(argpawn);
+  auto playcont = UGameplayStatics::GetPlayerController(
+    world, std::get<0>(argindex));
+  if (!playcont)
+    return s7_f(s7);
+  playcont->Possess(const_cast<APawn*>(pawn));
+  return s7_t(s7);
+}
+
 static auto const name_ue_primitive_component_add_force
                     = "ue-primitive-component-add-force";
 static auto            ue_primitive_component_add_force(
@@ -1654,12 +1679,6 @@ auto bootAboaUe() -> AboaUeMutant {
     name_ue_find_uclass_by_name,
       " name").c_str());
   s7_define_function(s7session,
-    name_umg_user_widget_get_root_widget,
-         umg_user_widget_get_root_widget,
-    1, 0, false, function_help_string(
-    name_umg_user_widget_get_root_widget,
-      " widget").c_str());
-  s7_define_function(s7session,
     name_ue_hook_on_game_viewport_subsystem_widget_added,
          ue_hook_on_game_viewport_subsystem_widget_added,
     1, 0, false,
@@ -1679,17 +1698,11 @@ auto bootAboaUe() -> AboaUeMutant {
     name_ue_material_instance_dynamic_set_scalar_parameter_value,
       " instance name value").c_str());
   s7_define_function(s7session,
-    name_umg_image_set_brush_from_texture,
-         umg_image_set_brush_from_texture,
-    3, 0, false, function_help_string(
-    name_umg_image_set_brush_from_texture,
-      " image texture match").c_str());
-  s7_define_function(s7session,
-    name_umg_panel_widget_get_child_at,
-         umg_panel_widget_get_child_at,
+    name_ue_player_controller_possess,
+         ue_player_controller_possess,
     2, 0, false, function_help_string(
-    name_umg_panel_widget_get_child_at,
-      " panel index").c_str());
+    name_ue_player_controller_possess,
+      " index pawn").c_str());
   s7_define_function(s7session,
     name_ue_primitive_component_add_force,
          ue_primitive_component_add_force,
@@ -1792,6 +1805,24 @@ auto bootAboaUe() -> AboaUeMutant {
     3, 0, false, function_help_string(
     name_ue_world_ray_hit,
       " uobject start end").c_str());
+  s7_define_function(s7session,
+    name_umg_image_set_brush_from_texture,
+         umg_image_set_brush_from_texture,
+    3, 0, false, function_help_string(
+    name_umg_image_set_brush_from_texture,
+      " image texture match").c_str());
+  s7_define_function(s7session,
+    name_umg_panel_widget_get_child_at,
+         umg_panel_widget_get_child_at,
+    2, 0, false, function_help_string(
+    name_umg_panel_widget_get_child_at,
+      " panel index").c_str());
+  s7_define_function(s7session,
+    name_umg_user_widget_get_root_widget,
+         umg_user_widget_get_root_widget,
+    1, 0, false, function_help_string(
+    name_umg_user_widget_get_root_widget,
+      " widget").c_str());
 
   FString const scmPath = PluginSubpath(
     ANSI_TO_TCHAR("AboaUE"),
