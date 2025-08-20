@@ -24,9 +24,11 @@
 #include "Engine/SkeletalMesh.h"
 #include "Engine/SkeletalMeshSocket.h"
 #include "Engine/World.h"
+//#include "EngineUtils.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Character.h"
 #include "HAL/PlatformFileManager.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Math/Rotator.h"
@@ -1326,6 +1328,32 @@ ue_world_current_destroy_actor(s7_scheme * s7, s7_pointer args) -> s7_pointer {
     ? s7_t(s7) : s7_f(s7);
 }
 
+static auto const name_ue_world_current_find_actors_by_class
+                    = "ue-world-current-find-actors-by-class";
+static auto            ue_world_current_find_actors_by_class(
+  s7_scheme * s7, s7_pointer args
+) -> s7_pointer {
+  auto const world = CurrentPlayWorld();
+  if (!world)
+    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+  auto const argclass = scheme_arg_typed_or_error<TSubclassOf<AActor>>(
+    s7, s7_car(args), 1, "class");
+  if (argclass.index() == 1)
+    return std::get<1>(argclass).pointer;
+  auto const uclass = std::get<0>(argclass);
+  if (!uclass)
+    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+  // !!! EXCEPTION WHEN BP GENERATED ACTOR CLASS IS PASSED IN
+  //  FActorIteratorState iter(world, *uclass);
+  TArray<AActor*> actors;
+  UGameplayStatics::GetAllActorsOfClass( // $$$ ACCORDING TO UE CODE
+    world, *uclass, actors);
+  auto res = s7_nil(s7);
+  for (auto & act : actors) // iter.ObjectArray)
+    res = s7_append(s7, res, s7_list(s7, 1, s7_make_c_pointer(s7, act)));
+  return res;
+}
+
 static auto const name_ue_world_current_get_game_viewport
                     = "ue-world-current-get-game-viewport";
 static auto            ue_world_current_get_game_viewport(
@@ -1649,6 +1677,12 @@ auto bootAboaUe() -> AboaUeMutant {
     1, 0, false, function_help_string(
     name_ue_world_current_destroy_actor,
       " actor").c_str());
+  s7_define_function(s7session,
+    name_ue_world_current_find_actors_by_class,
+         ue_world_current_find_actors_by_class,
+    1, 0, false, function_help_string(
+    name_ue_world_current_find_actors_by_class,
+      " class").c_str());
   s7_define_function(s7session,
     name_ue_world_current_get_game_viewport,
          ue_world_current_get_game_viewport,
