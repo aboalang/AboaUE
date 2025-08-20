@@ -68,20 +68,6 @@
               (append procs (list proc)))))
     ())
 
-  (= (hook-player-input world device action durations func)
-    ## TODO: @@@ ASSUMING 'pointing DEVICE
-    (= (tr-boot-event event finger location)
-      ## TODO: @@@ tr-boot-format-values apply will expand location and choke
-      ##(tr-boot-form-vals "~A finger ~A at ~A" event finger location))
-      ##(tr-boot (format $f "~A finger ~A at ~A" event finger location))
-      ())
-    (ue-bind-input-touch world 'pressed
-      (> (finger location) (tr-boot-event "pressed" finger location)))
-    (ue-bind-input-touch world 'released
-      (> (finger location) (tr-boot-event "released" finger location)))
-    (ue-bind-input-touch world 'repeated
-      (> (finger location) (tr-boot-event "repeated" finger location))))
-
   (= (open-aboa-editor screen-pos)
     ## TODO: ### IMPLEMENT
     (tr-boot-form-vals "(open-aboa-editor (~A)" screen-pos))
@@ -90,14 +76,8 @@
     (> (widget)
       (varlet (rootlet) 'aboaue-viewport-widget widget)
       ##(tr-boot-form-vals "aboaue-viewport-widget == ~A" aboaue-viewport-widget)
+      (ue-print-string-primary "AboaUE is active")
       ()))
-
-  (ue-hook-on-world-begin-play
-    (> (world)
-      ##(tr-boot "lambda from (ue-hook-on-world-begin-play)")
-      (ue-print-string world "AboaUE is active")
-      (hook-player-input world 'pointing 'press '(200 0 200 0)
-        (> (screen-pos) (open-scheme-editor screen-pos)))))
 
   (tr-boot "..END booting AboaUE")
   'OK
