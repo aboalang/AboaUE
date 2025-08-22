@@ -9,20 +9,20 @@
 IMPLEMENT_MODULE(FAboaUem, AboaUem)
 
 void FAboaUem::StartupModule() {
-  sessionMutant = std::make_unique<AboaUeMutant>(
+  _sessionMutant = std::make_unique<AboaUeMutant>(
     bootAboaUe());
 }
 
 void FAboaUem::ShutdownModule() {
-  if (sessionMutant->s7session)
-    s7_free(sessionMutant->s7session);
+  if (_sessionMutant->s7session)
+    s7_free(_sessionMutant->s7session);
 }
 
 auto FAboaUem::callCode( // declaration in aboa-ue.h
   FString         const & callee,
   AboaUeDataDict  const & args
 ) -> AboaUeDataDict {
-  return callAboaUeCode(*sessionMutant, callee, args);
+  return callAboaUeCode(*_sessionMutant, callee, args);
 }
 
 auto FAboaUem::runCodeAtPath(
@@ -31,16 +31,16 @@ auto FAboaUem::runCodeAtPath(
   AboaUeDataDict  const & args,
   bool                    forceReload
 ) -> AboaUeDataDict {
-  auto codeiter = codeCacheMutant.find(path);
-  if (codeiter == codeCacheMutant.end() || forceReload) {
+  auto codeiter = _codeCacheMutant.find(path);
+  if (codeiter == _codeCacheMutant.end() || forceReload) {
     auto code = loadAboaUeCode(path);
-    if (codeiter != codeCacheMutant.end())
-      codeCacheMutant.erase(codeiter);
-    codeCacheMutant.emplace(
+    if (codeiter != _codeCacheMutant.end())
+      _codeCacheMutant.erase(codeiter);
+    _codeCacheMutant.emplace(
       std::make_pair(path, code)); // TODO: $$$ OPTIMIZE COPIES
-    return runAboaUeCode(*sessionMutant, code, callee, args);
+    return runAboaUeCode(*_sessionMutant, code, callee, args);
   } else
-    return runAboaUeCode(*sessionMutant, codeiter->second, callee, args);
+    return runAboaUeCode(*_sessionMutant, codeiter->second, callee, args);
 }
 
 static
