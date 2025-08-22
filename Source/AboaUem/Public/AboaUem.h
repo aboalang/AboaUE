@@ -30,7 +30,9 @@ public:
   ) -> AboaUeDataDict;
     // ^ caches and auto-loads observed file changes
 
+  auto sessionMutant() -> AboaUeMutant const * { return _sessionMutant.get(); }
+
 private:
-  std::unique_ptr<AboaUeMutant> sessionMutant;
-  std::map<FString, AboaUeCode> codeCacheMutant;
+  std::unique_ptr<AboaUeMutant> _sessionMutant;
+  std::map<FString, AboaUeCode> _codeCacheMutant;
 };
