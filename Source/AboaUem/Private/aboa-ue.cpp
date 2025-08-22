@@ -39,10 +39,10 @@
 #include <string_view>
 #include <variant>
 
-#define ALK_TRACING 0
+#define ABOA_TRACING 0
 
-DECLARE_LOG_CATEGORY_EXTERN(LogAlkScheme, Log, All);
-DEFINE_LOG_CATEGORY(LogAlkScheme);
+DECLARE_LOG_CATEGORY_EXTERN(LogAboaUE, Log, All);
+DEFINE_LOG_CATEGORY(LogAboaUE);
 
 struct s7pointerError { s7_pointer const pointer; };
 struct s7pointerValid { s7_pointer const pointer; };
@@ -115,6 +115,20 @@ scheme_arg_integer_or_error(
   else
     return s7pointerError({s7_wrong_type_arg_error(
       s7, name, index, arg, "an integer")});
+}
+
+static auto
+scheme_arg_list_or_error(
+  s7_scheme *  const s7,
+  s7_pointer   const arg,
+  int          const index,
+  char const * const name
+) -> std::variant<s7_pointer,s7pointerError> {
+  if (s7_is_list(s7, arg))
+    return arg;
+  else
+    return s7pointerError({s7_wrong_type_arg_error(
+      s7, name, index, arg, "a list")});
 }
 
 static auto
@@ -255,7 +269,7 @@ scheme_ue_vector(
   s7_float_vector_set(s7vec, 0, vec.X);
   s7_float_vector_set(s7vec, 1, vec.Y);
   s7_float_vector_set(s7vec, 2, vec.Z);
-  //UE_LOG(LogAlkScheme, Warning, TEXT("scheme_ue_vector %f %f %f"), vec.X, vec.Y, vec.Z);
+  //UE_LOG(LogAboaUE, Warning, TEXT("scheme_ue_vector %f %f %f"), vec.X, vec.Y, vec.Z);
   return s7vec;
 }
 
@@ -792,8 +806,8 @@ public:
       mutHandler = proc;
       s7_gc_protect(s7, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
       inputcomp.BindAction(action, event, this, &UInputBinding::HandleAction);
-#if ALK_TRACING
-      UE_LOG(LogAlkScheme, Display,
+#if ABOA_TRACING
+      UE_LOG(LogAboaUE, Display,
         TEXT("TRACE C++ BindAction %s s7 %d handler %d"),
         event == EInputEvent::IE_Pressed ? TEXT("Pressed") : TEXT("not Pressed"),
         s7, mutHandler);
@@ -811,8 +825,8 @@ public:
       mutHandler = proc;
       s7_gc_protect(s7, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
       inputcomp.BindTouch(event, this, &UInputBinding::HandleEvent);
-#if ALK_TRACING
-      UE_LOG(LogAlkScheme, Display,
+#if ABOA_TRACING
+      UE_LOG(LogAboaUE, Display,
         TEXT("TRACE C++ BindEventHandler %s s7 %d handler %d"),
         event == EInputEvent::IE_Pressed ? TEXT("Pressed") : TEXT("not Pressed"),
         s7, mutHandler);
@@ -821,8 +835,8 @@ public:
   }
   void HandleAction() {
     if (s7 && mutHandler) {
-#if ALK_TRACING
-    UE_LOG(LogAlkScheme, Display,
+#if ABOA_TRACING
+    UE_LOG(LogAboaUE, Display,
       TEXT("TRACE C++ HandleAction s7 %d handler %d"),
       s7, mutHandler);
 #endif
@@ -834,8 +848,8 @@ public:
     FVector           const Location
   ) {
     if (s7 && mutHandler) {
-#if ALK_TRACING
-    UE_LOG(LogAlkScheme, Display,
+#if ABOA_TRACING
+    UE_LOG(LogAboaUE, Display,
       TEXT("TRACE C++ HandleEvent s7 %d handler %d"),
       s7, mutHandler);
 #endif
@@ -944,8 +958,8 @@ ue_apply_procedure_on_world(
   s7_pointer  const proc,
   UWorld & mutWorld
 ) -> void {
-#if ALK_TRACING
-  UE_LOG(LogAlkScheme, Display,
+#if ABOA_TRACING
+  UE_LOG(LogAboaUE, Display,
     TEXT("TRACE C++ ue_apply_procedure_on_world \"%s\""),
     *mutWorld.OriginalWorldName.ToString());
 #endif
@@ -1016,14 +1030,14 @@ ue_hook_on_world_begin_play(s7_scheme * s7, s7_pointer args) -> s7_pointer {
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
   s7_gc_protect(s7, handler); // TODO: @@@ PROTECTED INDEFINITELY
-#if ALK_TRACING
-  UE_LOG(LogAlkScheme, Display, TEXT("TRACE C++ %s"),
+#if ABOA_TRACING
+  UE_LOG(LogAboaUE, Display, TEXT("TRACE C++ %s"),
     ANSI_TO_TCHAR(name_ue_hook_on_world_begin_play));
 #endif
   FWorldDelegates::OnWorldInitializedActors.AddLambda(
     [s7, handler](const UWorld::FActorsInitializedParams & params) {
-#if ALK_TRACING
-      UE_LOG(LogAlkScheme, Display, TEXT("TRACE C++ on world actors initialized"));
+#if ABOA_TRACING
+      UE_LOG(LogAboaUE, Display, TEXT("TRACE C++ on world actors initialized"));
 #endif
       auto const world = params.World;
       if (world)
@@ -1045,7 +1059,7 @@ static auto
 ue_log(s7_scheme * s7, s7_pointer args) -> s7_pointer {
   return call_lambda_with_s7_string(s7, args, name_ue_log,
     [](TCHAR const * const text) {
-      UE_LOG(LogAlkScheme, Display, TEXT("%s"), text);
+      UE_LOG(LogAboaUE, Display, TEXT("%s"), text);
     });
 }
 
@@ -1539,7 +1553,7 @@ static auto function_help_string(
 auto bootAboaUe() -> AboaUeMutant {
   auto s7session = s7_init();
   if (!s7session) {
-    UE_LOG(LogAlkScheme, Error, TEXT("Failed to init s7 Scheme"))
+    UE_LOG(LogAboaUE, Error, TEXT("Failed to init s7 Scheme"))
     return {};
   }
   s7_define_function(s7session,
@@ -1829,27 +1843,27 @@ auto bootAboaUe() -> AboaUeMutant {
   FString const scmPath = PluginSubpath(
     ANSI_TO_TCHAR("AboaUE"),
     ANSI_TO_TCHAR("Source/aboa"));
-#if ALK_TRACING
-  UE_LOG(LogAlkScheme, Display,
+#if ABOA_TRACING
+  UE_LOG(LogAboaUE, Display,
     TEXT("BEGIN listing scm path %s"), *scmPath);
   const FString result =
     FPlatformFileManager::Get().GetPlatformFile().IterateDirectory(
       *scmPath,
       [] (TCHAR const *const name, bool isDir) {
-        UE_LOG(LogAlkScheme, Display, TEXT("%s"),
+        UE_LOG(LogAboaUE, Display, TEXT("%s"),
           *(FString(isDir ? "<D> " : "<F> ") +
             FPaths::GetCleanFilename(name)));
         return true;
       })
     ? "..END" : "FAILED";
-  UE_LOG(LogAlkScheme, Display, TEXT("%s"), *result);
+  UE_LOG(LogAboaUE, Display, TEXT("%s"), *result);
 #endif
   AboaUeMutant const mutant = {{scmPath}, s7session};
   auto const code = loadAboaUeCode(
     FPaths::Combine(scmPath, TEXT("boot.aboa")));
   if (!code.source.IsEmpty()) {
     auto result = runAboaUeCode(mutant, code);
-    UE_LOG(LogAlkScheme, Log, TEXT("Scheme session booted: %s"),
+    UE_LOG(LogAboaUE, Log, TEXT("Scheme session booted: %s"),
       *stringFromAboaUeDataDict(result, "result")
     );
   }
@@ -1859,7 +1873,7 @@ auto bootAboaUe() -> AboaUeMutant {
 auto loadAboaUeCode(FString const &path) -> AboaUeCode {
   FString mutSource;
   if (!FFileHelper::LoadFileToString(mutSource, *path, FFileHelper::EHashOptions::None))
-    UE_LOG(LogAlkScheme, Error, TEXT("Failed to read %s"), *path)
+    UE_LOG(LogAboaUE, Error, TEXT("Failed to read %s"), *path)
   return {path, mutSource};
 }
 
@@ -1897,7 +1911,7 @@ auto callAboaUeCode(
     switch (ref.type) {
       case AboaUeDataType::ActorRef : {
         auto op = ueActorPtrFromAny(ref.any);
-        if (!op) UE_LOG(LogAlkScheme, Error,
+        if (!op) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not a ActorRef"))
         else
           s7value = s7_make_c_pointer(
@@ -1910,7 +1924,7 @@ auto callAboaUeCode(
       }
       case AboaUeDataType::Float : {
         auto fp = ueFloatPtrFromAny(ref.any);
-        if (!fp) UE_LOG(LogAlkScheme, Error,
+        if (!fp) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not a float"))
         else
           s7value = s7_make_real(mutant.s7session, *fp);
@@ -1918,7 +1932,7 @@ auto callAboaUeCode(
       }
       case AboaUeDataType::MapNameUptr : {
         auto map = ueMapNameUptrFromAny(ref.any);
-        if (!map) UE_LOG(LogAlkScheme, Error,
+        if (!map) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not MapNameUptr"));
         s7value = s7_hash_table_from_ue_map_name_uptr(
           mutant.s7session, map ? *map : TMap<FName,TObjectPtr<UObject>>());
@@ -1937,7 +1951,7 @@ auto callAboaUeCode(
       }
       case AboaUeDataType::UobjectRef : {
         auto op = ueObjectPtrFromAny(ref.any);
-        if (!op) UE_LOG(LogAlkScheme, Error,
+        if (!op) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not a UobjectRef"))
         else
           s7value = s7_make_c_pointer(
@@ -1946,7 +1960,7 @@ auto callAboaUeCode(
       }
       case AboaUeDataType::Vector : {
         auto vp = ueVectorPtrFromAny(ref.any);
-        if (!vp) UE_LOG(LogAlkScheme, Error,
+        if (!vp) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not Vector"));
         s7value = scheme_ue_vector(
           mutant.s7session, vp ? *vp : FVector());
@@ -1954,14 +1968,14 @@ auto callAboaUeCode(
       }
       case AboaUeDataType::VectorArray : {
         auto vap = ueVectorArrayPtrFromAny(ref.any);
-        if (!vap) UE_LOG(LogAlkScheme, Error,
+        if (!vap) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not VectorArray"));
         s7value = scheme_ue_vector_array(
           mutant.s7session, vap ? *vap : TArray<FVector>());
         break;
       }
     }
-    //UE_LOG(LogAlkScheme, Error, TEXT("s7_define_variable %s %d"), *arg.first, &ref.any)
+    //UE_LOG(LogAboaUE, Error, TEXT("s7_define_variable %s %d"), *arg.first, &ref.any)
     auto argName = std::string("arg--") + TCHAR_TO_ANSI(*key);
     mutCallExpr += " " ;
     mutCallExpr += argName;
@@ -2040,7 +2054,7 @@ static void logErrorMap(
   char const * const   callerName,
   FString      const & key
 ) {
-  UE_LOG(LogAlkScheme, Error,
+  UE_LOG(LogAboaUE, Error,
     TEXT("%s %s(map, \"%s\")"),
     ANSI_TO_TCHAR(errorText),
     ANSI_TO_TCHAR(callerName),
@@ -2071,7 +2085,7 @@ auto floatFromAboaUeDataDict(
     "floatFromAboaUeDataDict", dict, key,
     AboaUeDataType::Float);
   if (refOrNull) {
-    //UE_LOG(LogAlkScheme, Warning,
+    //UE_LOG(LogAboaUE, Warning,
     //  TEXT("floatFromAboaUeDataDict ref->any has_value=%s, type=%s"),
     //  ANSI_TO_TCHAR(refOrNull->any.has_value() ? "true " : "false"),
     //  ANSI_TO_TCHAR(refOrNull->any.type().name()));
@@ -2079,7 +2093,7 @@ auto floatFromAboaUeDataDict(
     if (fp)
       return *fp;
     else
-      UE_LOG(LogAlkScheme, Error,
+      UE_LOG(LogAboaUE, Error,
         TEXT("floatFromAboaUeDataDict(...) arg type is not float"));
   }
   return 0.f;
@@ -2093,7 +2107,7 @@ auto stringFromAboaUeDataDict(
     "stringFromAboaUeDataDict", dict, key,
     AboaUeDataType::String);
   if (refOrNull) {
-    //UE_LOG(LogAlkScheme, Warning,
+    //UE_LOG(LogAboaUE, Warning,
     //  TEXT("stringFromAboaUeDataDict ref->any has_value=%s, type=%s"),
     //  ANSI_TO_TCHAR(refOrNull->any.has_value() ? "true " : "false"),
     //  ANSI_TO_TCHAR(refOrNull->any.type().name()));
@@ -2101,7 +2115,7 @@ auto stringFromAboaUeDataDict(
     if (sp)
       return *sp;
     else
-      UE_LOG(LogAlkScheme, Error,
+      UE_LOG(LogAboaUE, Error,
         TEXT("stringFromAboaUeDataDict(...) arg type is not String"));
   }
   return FString();
@@ -2119,7 +2133,7 @@ auto vectorArrayFromAboaUeDataDict(
     if (vap)
       return *vap;
     else
-      UE_LOG(LogAlkScheme, Error,
+      UE_LOG(LogAboaUE, Error,
         TEXT("vectorArrayFromAboaUeDataDict(...) arg type is not VectorArray"));
   }
   return TArray<FVector>();
