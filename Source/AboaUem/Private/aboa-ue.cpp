@@ -44,145 +44,145 @@
 DECLARE_LOG_CATEGORY_EXTERN(LogAboaUE, Log, All);
 DEFINE_LOG_CATEGORY(LogAboaUE);
 
-struct s7pointerError { s7_pointer const pointer; };
-struct s7pointerValid { s7_pointer const pointer; };
+struct aboa_pointer_error { aboa_pointer const pointer; };
+struct aboa_pointer_valid { aboa_pointer const pointer; };
 
 static auto
-scheme_arg_boolean_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_boolean_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<bool,s7pointerError> {
+) -> std::variant<bool,aboa_pointer_error> {
   if (s7_is_boolean(arg))
-    return s7_boolean(s7, arg);
+    return s7_boolean(session, arg);
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a boolean")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a boolean")});
 }
 
 static auto
-scheme_arg_c_pointer_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_c_pointer_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<s7pointerValid,s7pointerError> {
+) -> std::variant<aboa_pointer_valid,aboa_pointer_error> {
   if (s7_is_c_pointer(arg))
-    return s7pointerValid({arg});
+    return aboa_pointer_valid({arg});
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a C pointer")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a C pointer")});
 }
 
 static auto
-scheme_arg_real_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_real_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<s7_double,s7pointerError> {
+) -> std::variant<s7_double,aboa_pointer_error> {
   if (s7_is_real(arg))
     return s7_real(arg);
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a real")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a real")});
 }
 
 static auto
-scheme_arg_float_vector_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_float_vector_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<s7pointerValid,s7pointerError> {
+) -> std::variant<aboa_pointer_valid,aboa_pointer_error> {
   if (s7_is_float_vector(arg))
-    return s7pointerValid({arg});
+    return aboa_pointer_valid({arg});
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a float vector")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a float vector")});
 }
 
 static auto
-scheme_arg_integer_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_integer_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<int,s7pointerError> {
+) -> std::variant<int,aboa_pointer_error> {
   if (s7_is_integer(arg))
     return s7_integer(arg);
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "an integer")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "an integer")});
 }
 
 static auto
-scheme_arg_list_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_list_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<s7_pointer,s7pointerError> {
-  if (s7_is_list(s7, arg))
+) -> std::variant<aboa_pointer,aboa_pointer_error> {
+  if (s7_is_list(session, arg))
     return arg;
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a list")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a list")});
 }
 
 static auto
-scheme_arg_procedure_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_procedure_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<s7pointerValid,s7pointerError> {
+) -> std::variant<aboa_pointer_valid,aboa_pointer_error> {
   if (s7_is_procedure(arg))
-    return s7pointerValid({arg});
+    return aboa_pointer_valid({arg});
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a procedure")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a procedure")});
 }
 
 static auto
-scheme_arg_string_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_string_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<char const *,s7pointerError> {
+) -> std::variant<char const *,aboa_pointer_error> {
   if (s7_is_string(arg))
     return s7_string(arg);
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a string")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a string")});
 }
 
 static auto
-scheme_arg_symbol_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_symbol_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<char const *,s7pointerError> {
+) -> std::variant<char const *,aboa_pointer_error> {
   if (s7_is_symbol(arg))
     return s7_symbol_name(arg);
   else
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "a symbol")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a symbol")});
 }
 
 static auto
-scheme_arg_symbol_index_or_error(
-  s7_scheme *       const s7,
-  s7_pointer        const arg,
+aboa_arg_symbol_index_or_error(
+  aboa_session      const session,
+  aboa_pointer      const arg,
   int               const index,
   char const *      const name,
   std::string_view  const choices[], // !!! cannot use std::array
   int               const choice_count
-) -> std::variant<int,s7pointerError> {
-  auto const symbol = scheme_arg_symbol_or_error(s7, arg, index, name);
+) -> std::variant<int,aboa_pointer_error> {
+  auto const symbol = aboa_arg_symbol_or_error(session, arg, index, name);
   if (symbol.index() == 1)
     return std::get<1>(symbol);
   auto const chars = std::get<0>(symbol);
@@ -200,94 +200,94 @@ scheme_arg_symbol_index_or_error(
   auto const result = choices + mutI;
 #endif
   if (result == choices + choice_count)
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "unmatched symbol")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "unmatched symbol")});
   else
     return int(std::distance(choices, result));
 }
 
 template <class T>
 static auto
-scheme_arg_typed_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_typed_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<T const *,s7pointerError> {
-  auto const argcptr = scheme_arg_c_pointer_or_error(s7, arg, index, name);
+) -> std::variant<T const *,aboa_pointer_error> {
+  auto const argcptr = aboa_arg_c_pointer_or_error(session, arg, index, name);
   if (argcptr.index() == 1)
     return std::get<1>(argcptr);
   auto const typed = const_cast<T const *>(
     reinterpret_cast<T*>(s7_c_pointer(std::get<0>(argcptr).pointer))); // TODO: ### YIKES!
   if (!typed)
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "no arg")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "no arg")});
   else
     return typed;
 }
 
 template <class T>
 static auto
-scheme_arg_typed_mut_or_error(
-  s7_scheme *  const s7,
-  s7_pointer   const arg,
+aboa_arg_typed_mut_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
   int          const index,
   char const * const name
-) -> std::variant<T *,s7pointerError> {
-  auto const argcptr = scheme_arg_c_pointer_or_error(s7, arg, index, name);
+) -> std::variant<T *,aboa_pointer_error> {
+  auto const argcptr = aboa_arg_c_pointer_or_error(session, arg, index, name);
   if (argcptr.index() == 1)
     return std::get<1>(argcptr);
   auto const typed = const_cast<T *>(
     reinterpret_cast<T*>(s7_c_pointer(std::get<0>(argcptr).pointer))); // TODO: ### YIKES!
   if (!typed)
-    return s7pointerError({s7_wrong_type_arg_error(
-      s7, name, index, arg, "no arg")});
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "no arg")});
   else
     return typed;
 }
 
 static auto
 s7_hash_table_from_ue_map_name_uptr(
-  s7_scheme *                     const   s7,
+  aboa_session                    const   session,
   TMap<FName,TObjectPtr<UObject>> const & map
-) -> s7_pointer {
-  auto s7ht = s7_make_hash_table(s7, map.Num());
+) -> aboa_pointer {
+  auto s7ht = s7_make_hash_table(session, map.Num());
   for (auto & entry : map) {
-    s7_hash_table_set(  s7, s7ht,
-      s7_make_string(   s7, TCHAR_TO_ANSI(*entry.Key.ToString())),
-      s7_make_c_pointer(s7, entry.Value.Get()));
+    s7_hash_table_set(  session, s7ht,
+      s7_make_string(   session, TCHAR_TO_ANSI(*entry.Key.ToString())),
+      s7_make_c_pointer(session, entry.Value.Get()));
   }
   return s7ht;
 }
 
 static auto
-scheme_ue_vector(
-  s7_scheme * const s7,
-  FVector     const & vec
-) -> s7_pointer {
-  auto s7vec = s7_make_float_vector(s7, 3, 1, nullptr);
+aboa_ue_vector(
+  aboa_session const session,
+  FVector      const & vec
+) -> aboa_pointer {
+  auto s7vec = s7_make_float_vector(session, 3, 1, nullptr);
   s7_float_vector_set(s7vec, 0, vec.X);
   s7_float_vector_set(s7vec, 1, vec.Y);
   s7_float_vector_set(s7vec, 2, vec.Z);
-  //UE_LOG(LogAboaUE, Warning, TEXT("scheme_ue_vector %f %f %f"), vec.X, vec.Y, vec.Z);
+  //UE_LOG(LogAboaUE, Warning, TEXT("aboa_ue_vector %f %f %f"), vec.X, vec.Y, vec.Z);
   return s7vec;
 }
 
 static auto
-scheme_ue_vector_array(
-  s7_scheme *     const s7,
+aboa_ue_vector_array(
+  aboa_session    const session,
   TArray<FVector> const & uevecarray
-) -> s7_pointer {
-  auto s7vec = s7_make_vector(s7, uevecarray.Num());
+) -> aboa_pointer {
+  auto s7vec = s7_make_vector(session, uevecarray.Num());
   int i = 0;
   for (auto & uevec : uevecarray)
-    s7_vector_set(s7, s7vec, i++, scheme_ue_vector(s7, uevec));
+    s7_vector_set(session, s7vec, i++, aboa_ue_vector(session, uevec));
   return s7vec;
 }
 
 static auto
 ue_vector_from_s7(
-  s7_pointer const s7pfvec
+  aboa_pointer const s7pfvec
 ) -> FVector {
   auto fve = s7_float_vector_elements(s7pfvec);
   return FVector(fve[0], fve[1], fve[2]);
@@ -295,7 +295,7 @@ ue_vector_from_s7(
 
 static auto
 ue_rotator_from_s7(
-  s7_pointer const s7pfvec
+  aboa_pointer const s7pfvec
 ) -> FRotator {
   auto fve = s7_float_vector_elements(s7pfvec);
   return FRotator(fve[0], fve[1], fve[2]);
@@ -303,7 +303,7 @@ ue_rotator_from_s7(
 
 static auto
 alloc_ue_vector_from_s7(
-  s7_pointer const s7pfvec
+  aboa_pointer const s7pfvec
 ) -> FVector const & {
   auto fve = s7_float_vector_elements(s7pfvec);
   return *new FVector(fve[0], fve[1], fve[2]);
@@ -311,28 +311,28 @@ alloc_ue_vector_from_s7(
 
 static auto
 alloc_ue_vector_array_from_s7(
-  s7_scheme * const s7,
-  s7_pointer  const s7pvec
+  aboa_session const session,
+  aboa_pointer const s7pvec
 ) -> TArray<FVector> const & {
   auto arr = new TArray<FVector>(); // TODO: @@@ PRE-ALLOCATE LENGTH
   auto len = s7_vector_length(s7pvec);
   for (int i = 0; i < len; i++)
-    arr->Emplace(ue_vector_from_s7(s7_vector_ref(s7, s7pvec, i)));
+    arr->Emplace(ue_vector_from_s7(s7_vector_ref(session, s7pvec, i)));
   return *arr;
 }
 
 static auto
 call_lambda_with_s7_string(
-  s7_scheme *  const s7,
-  s7_pointer   const args,
+  aboa_session const session,
+  aboa_pointer const args,
   char const * const name,
   void (* const lambda)(TCHAR const * const)
-) -> s7_pointer {
-  auto const arg = scheme_arg_string_or_error(s7, s7_car(args), 1, name);
+) -> aboa_pointer {
+  auto const arg = aboa_arg_string_or_error(session, s7_car(args), 1, name);
   if (arg.index() == 1)
     return std::get<1>(arg).pointer;
   lambda(ANSI_TO_TCHAR(std::get<0>(arg)));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static std::array attachrules_symbols {
@@ -351,76 +351,76 @@ static std::array attachrules {
 static auto const name_ue_actor_attach_to_actor
                     = "ue-actor-attach-to-actor";
 static auto            ue_actor_attach_to_actor(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argparent = scheme_arg_typed_or_error<AActor>(
-    s7, s7_cadr(args), 2, "parent");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argparent = aboa_arg_typed_or_error<AActor>(
+    session, s7_cadr(args), 2, "parent");
   if (argparent.index() == 1)
     return std::get<1>(argparent).pointer;
   auto const parent = std::get<0>(argparent);
   if (!parent)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argrules = scheme_arg_symbol_index_or_error(
-    s7, s7_caddr(args), 3, "rules", attachrules_symbols.data(), attachrules_symbols.size());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argrules = aboa_arg_symbol_index_or_error(
+    session, s7_caddr(args), 3, "rules", attachrules_symbols.data(), attachrules_symbols.size());
   if (argrules.index() == 1)
     return std::get<1>(argrules).pointer;
   auto const rules = attachrules[std::get<0>(argrules)];
   FName socket = NAME_None;
-  if (s7_list_length(s7, args) > 3) {
+  if (s7_list_length(session, args) > 3) {
     // !!! NOTE: UE 5.2.1 C++ code will ignore any socket name provided
-    auto const argsock = scheme_arg_string_or_error(
-      s7, s7_cadddr(args), 4, "socket");
+    auto const argsock = aboa_arg_string_or_error(
+      session, s7_cadddr(args), 4, "socket");
     if (argsock.index() == 1)
         return std::get<1>(argsock).pointer;
     socket = FName(*FString(ANSI_TO_TCHAR(std::get<0>(argsock))));
   }
   return const_cast<AActor*>(actor)->AttachToActor(
     const_cast<AActor*>(parent), rules, socket
-  ) ? s7_t(s7) : s7_f(s7);
+  ) ? s7_t(session) : s7_f(session);
 }
 
 // !!! special API becaush ue-actor-attach-to-actor ignores socket name
 static auto const name_ue_actor_attach_to_skeletal_mesh_component_socket
                     = "ue-actor-attach-to-skeletal-mesh-component-socket";
 static auto            ue_actor_attach_to_skeletal_mesh_component_socket(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argskcomp = scheme_arg_typed_or_error<USkeletalMeshComponent>(
-    s7, s7_cadr(args), 2, "component");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argskcomp = aboa_arg_typed_or_error<USkeletalMeshComponent>(
+    session, s7_cadr(args), 2, "component");
   if (argskcomp.index() == 1)
     return std::get<1>(argskcomp).pointer;
   auto const skcomp = std::get<0>(argskcomp);
   if (!skcomp)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   auto const skmesh = skcomp->GetSkeletalMeshAsset();
   if (!skmesh)
-    return s7_f(s7);
-  auto const argsock = scheme_arg_string_or_error(
-    s7, s7_caddr(args), 3, "socket");
+    return s7_f(session);
+  auto const argsock = aboa_arg_string_or_error(
+    session, s7_caddr(args), 3, "socket");
   if (argsock.index() == 1)
       return std::get<1>(argsock).pointer;
   auto const socket = FName(*FString(ANSI_TO_TCHAR(std::get<0>(argsock))));
   auto const sksock = skmesh->FindSocket(socket);
   if (!sksock)
-    return s7_f(s7);
+    return s7_f(session);
   return const_cast<USkeletalMeshSocket*>(sksock)->AttachActor(
     const_cast<AActor*>(actor),
     const_cast<USkeletalMeshComponent*>(skcomp)
-  ) ? s7_t(s7) : s7_f(s7);
+  ) ? s7_t(session) : s7_f(session);
 }
 
 static std::array detachrules_symbols {
@@ -434,104 +434,104 @@ static std::array detachrules {
 
 static auto const name_ue_actor_detach_from_actor = "ue-actor-detach-from-actor";
 static auto
-ue_actor_detach_from_actor(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_detach_from_actor(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argrules = scheme_arg_symbol_index_or_error(
-    s7, s7_cadr(args), 2, "rules", detachrules_symbols.data(), detachrules_symbols.size());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argrules = aboa_arg_symbol_index_or_error(
+    session, s7_cadr(args), 2, "rules", detachrules_symbols.data(), detachrules_symbols.size());
   if (argrules.index() == 1)
     return std::get<1>(argrules).pointer;
   auto const rules = detachrules[std::get<0>(argrules)];
   const_cast<AActor*>(actor)->DetachFromActor(rules);
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_actor_get_attach_parent_actor
                     = "ue-actor-get-attach-parent-actor";
 static auto            ue_actor_get_attach_parent_actor(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argchar = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argchar = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_c_pointer(s7, actor->GetAttachParentActor());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_c_pointer(session, actor->GetAttachParentActor());
 }
 
 static auto const name_ue_actor_get_attached_actors
                     = "ue-actor-get-attached-actors";
 static auto            ue_actor_get_attached_actors(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argchar = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argchar = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   TArray<AActor*> actors;
   actor->GetAttachedActors(actors);
-  auto res = s7_nil(s7);
+  auto res = s7_nil(session);
   for (auto & act : actors)
-    res = s7_append(s7, res, s7_list(s7, 1, s7_make_c_pointer(s7, act)));
+    res = s7_append(session, res, s7_list(session, 1, s7_make_c_pointer(session, act)));
   return res;
 }
 
 static auto const name_ue_actor_get_audio_components
                     = "ue-actor-get-audio-components";
 static auto            ue_actor_get_audio_components(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   TArray<UAudioComponent*> audios;
   actor->GetComponents(audios);
-  auto res = s7_nil(s7);
+  auto res = s7_nil(session);
   for (auto & audio : audios)
-    res = s7_append(s7, res, s7_list(s7, 1, s7_make_c_pointer(s7, audio)));
+    res = s7_append(session, res, s7_list(session, 1, s7_make_c_pointer(session, audio)));
   return res;
 }
 
 static auto const name_ue_actor_get_location = "ue-actor-get-location";
 static auto
-ue_actor_get_location(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_get_location(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return scheme_ue_vector(s7, actor->GetActorLocation());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return aboa_ue_vector(session, actor->GetActorLocation());
 }
 
 static auto const name_ue_actor_set_location = "ue-actor-set-location";
 static auto
-ue_actor_set_location(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_set_location(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   // TODO: ### FOR NOW ASSUME s7_float_vector RETURNED FROM ue-actor-get-location
-  auto const arglocation = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "location");
+  auto const arglocation = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "location");
   if (arglocation.index() == 1)
     return std::get<1>(arglocation).pointer;
   auto const location = std::get<0>(arglocation).pointer;
@@ -540,103 +540,103 @@ ue_actor_set_location(s7_scheme * s7, s7_pointer args) -> s7_pointer {
     false,    // bool bSweep
     nullptr,  // FHitResult* OutSweepHitResult
     ETeleportType::None
-  ) ? s7_t(s7) : s7_f(s7);
+  ) ? s7_t(session) : s7_f(session);
 }
 
 static auto const name_ue_actor_get_parent_actor
                     = "ue-actor-get-parent-actor";
 static auto            ue_actor_get_parent_actor(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argchar = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argchar = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_c_pointer(s7, actor->GetParentActor());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_c_pointer(session, actor->GetParentActor());
 }
 
 static auto const name_ue_actor_get_root
                     = "ue-actor-get-root";
 static auto            ue_actor_get_root(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argchar = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argchar = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_c_pointer(s7, actor->GetRootComponent());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_c_pointer(session, actor->GetRootComponent());
 }
 
 static auto const name_ue_actor_get_scale = "ue-actor-get-scale";
 static auto
-ue_actor_get_scale(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_get_scale(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return scheme_ue_vector(s7, actor->GetActorScale3D());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return aboa_ue_vector(session, actor->GetActorScale3D());
 }
 
 static auto const name_ue_actor_set_scale = "ue-actor-set-scale";
 static auto
-ue_actor_set_scale(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_set_scale(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   // TODO: ### FOR NOW ASSUME s7_float_vector RETURNED FROM ue-actor-get-scale
-  auto const argscale = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "scale");
+  auto const argscale = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "scale");
   if (argscale.index() == 1)
     return std::get<1>(argscale).pointer;
   auto const scale = std::get<0>(argscale).pointer;
   const_cast<AActor*>(actor)->SetActorScale3D(
     ue_vector_from_s7(scale));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_actor_has_tag = "ue-actor-has-tag";
 static auto
-ue_actor_has_tag(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<ACharacter>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_has_tag(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<ACharacter>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argtag = scheme_arg_string_or_error(
-    s7, s7_cadr(args), 2, "tag");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argtag = aboa_arg_string_or_error(
+    session, s7_cadr(args), 2, "tag");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   return actor->Tags.Find(std::get<0>(argtag)) == INDEX_NONE
-    ? s7_f(s7) : s7_t(s7);
+    ? s7_f(session) : s7_t(session);
 }
 
 static auto const name_ue_actor_match_tag = "ue-actor-match-tag";
 static auto
-ue_actor_match_tag(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<ACharacter>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_match_tag(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<ACharacter>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argtag = scheme_arg_string_or_error(
-    s7, s7_cadr(args), 2, "tag");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argtag = aboa_arg_string_or_error(
+    session, s7_cadr(args), 2, "tag");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   auto const regex = FRegexPattern(std::get<0>(argtag));
@@ -644,218 +644,218 @@ ue_actor_match_tag(s7_scheme * s7, s7_pointer args) -> s7_pointer {
     // TODO: @@@ ^ rewrite with FindByPredicate(...)
     auto const uefstring = uefname.ToString();
     if (FRegexMatcher(regex, uefstring).FindNext())
-      return s7_make_string(s7, TCHAR_TO_ANSI(*uefstring));
+      return s7_make_string(session, TCHAR_TO_ANSI(*uefstring));
   }
-  return s7_f(s7);
+  return s7_f(session);
 }
 
 static auto const name_ue_actor_is_hidden = "ue-actor-is-hidden";
 static auto
-ue_actor_is_hidden(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_is_hidden(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_boolean(s7, actor->IsHidden());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_boolean(session, actor->IsHidden());
 }
 
 static auto const name_ue_actor_set_hidden = "ue-actor-set-hidden";
 static auto
-ue_actor_set_hidden(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+ue_actor_set_hidden(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argtag = scheme_arg_boolean_or_error(
-    s7, s7_cadr(args), 2, "hidden");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argtag = aboa_arg_boolean_or_error(
+    session, s7_cadr(args), 2, "hidden");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   const_cast<AActor*>(actor)->SetHidden(std::get<0>(argtag));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_actor_is_attached_to
                     = "ue-actor-is-attached-to";
 static auto            ue_actor_is_attached_to(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argother = scheme_arg_typed_or_error<AActor>(
-    s7, s7_cadr(args), 2, "other");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argother = aboa_arg_typed_or_error<AActor>(
+    session, s7_cadr(args), 2, "other");
   if (argother.index() == 1)
     return std::get<1>(argother).pointer;
   auto const other = std::get<0>(argother);
   if (!other)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   return actor->IsAttachedTo(std::get<0>(argother))
-    ? s7_t(s7) : s7_f(s7);
+    ? s7_t(session) : s7_f(session);
 }
 
 static auto const name_ue_actor_component_get_owner = "ue-actor-component-get-owner";
 static auto
-ue_actor_component_get_owner(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UActorComponent>(
-    s7, s7_car(args), 1, "component");
+ue_actor_component_get_owner(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UActorComponent>(
+    session, s7_car(args), 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const comp = std::get<0>(argcomp);
   if (!comp)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_c_pointer(s7, comp->GetOwner());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_c_pointer(session, comp->GetOwner());
 }
 
 static auto const name_ue_actor_component_has_tag
                     = "ue-actor-component-has-tag";
 static auto            ue_actor_component_has_tag(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UActorComponent>(
-    s7, s7_car(args), 1, "component");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UActorComponent>(
+    session, s7_car(args), 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const comp = std::get<0>(argcomp);
   if (!comp)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argtag = scheme_arg_string_or_error(
-    s7, s7_cadr(args), 2, "tag");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argtag = aboa_arg_string_or_error(
+    session, s7_cadr(args), 2, "tag");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   return comp->ComponentTags.Find(std::get<0>(argtag)) == INDEX_NONE
-    ? s7_f(s7) : s7_t(s7);
+    ? s7_f(session) : s7_t(session);
 }
 
 static auto const name_ue_audio_component_play
                     = "ue-audio-component-play";
 static auto            ue_audio_component_play(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argaudio = scheme_arg_typed_or_error<UAudioComponent>(
-    s7, s7_car(args), 1, "component");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argaudio = aboa_arg_typed_or_error<UAudioComponent>(
+    session, s7_car(args), 1, "component");
   if (argaudio.index() == 1)
     return std::get<1>(argaudio).pointer;
   auto audio = std::get<0>(argaudio);
   if (!audio)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argstart = scheme_arg_real_or_error(
-    s7, s7_cadr(args), 2, "start");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argstart = aboa_arg_real_or_error(
+    session, s7_cadr(args), 2, "start");
   if (argstart.index() == 1)
     return std::get<1>(argstart).pointer;
   const_cast<UAudioComponent*>(audio)->Play(std::get<0>(argstart));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_audio_component_stop_delayed
                     = "ue-audio-component-stop-delayed";
 static auto            ue_audio_component_stop_delayed(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argaudio = scheme_arg_typed_or_error<UAudioComponent>(
-    s7, s7_car(args), 1, "component");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argaudio = aboa_arg_typed_or_error<UAudioComponent>(
+    session, s7_car(args), 1, "component");
   if (argaudio.index() == 1)
     return std::get<1>(argaudio).pointer;
   auto audio = std::get<0>(argaudio);
   if (!audio)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argdelay = scheme_arg_real_or_error(
-    s7, s7_cadr(args), 2, "delay");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argdelay = aboa_arg_real_or_error(
+    session, s7_cadr(args), 2, "delay");
   if (argdelay.index() == 1)
     return std::get<1>(argdelay).pointer;
   const_cast<UAudioComponent*>(audio)->StopDelayed(std::get<0>(argdelay));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_character_get_mesh = "ue-character-get-mesh";
 static auto
-ue_character_get_mesh(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argchar = scheme_arg_typed_or_error<ACharacter>(
-    s7, s7_car(args), 1, "character");
+ue_character_get_mesh(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argchar = aboa_arg_typed_or_error<ACharacter>(
+    session, s7_car(args), 1, "character");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const character = std::get<0>(argchar);
   if (!character)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_c_pointer(s7, character->GetMesh());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_c_pointer(session, character->GetMesh());
 }
 
 class UInputBinding : public UObject {
   DECLARE_CLASS_INTRINSIC(UInputBinding, UObject, CLASS_MatchedSerializers, TEXT("/Script/CoreUObject"))
-  s7_scheme * s7          = nullptr;
-  s7_pointer  mutHandler  = nullptr;
+  aboa_session session          = nullptr;
+  aboa_pointer mutHandler  = nullptr;
 public:
   void BindAction(
-    UInputComponent & inputcomp,
-    const char *      action,
-    EInputEvent const event,
-    s7_scheme * const ins7,
-    s7_pointer  const proc
+    UInputComponent &   inputcomp,
+    const char * const  action,
+    EInputEvent  const  event,
+    aboa_session const  ins7,
+    aboa_pointer const  proc
   ) {
     if (ins7 && proc && s7_is_procedure(proc)) {
-      s7 = ins7;
+      session = ins7;
       mutHandler = proc;
-      s7_gc_protect(s7, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
+      s7_gc_protect(session, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
       inputcomp.BindAction(action, event, this, &UInputBinding::HandleAction);
 #if ABOA_TRACING
       UE_LOG(LogAboaUE, Display,
-        TEXT("TRACE C++ BindAction %s s7 %d handler %d"),
+        TEXT("TRACE C++ BindAction %s session %d handler %d"),
         event == EInputEvent::IE_Pressed ? TEXT("Pressed") : TEXT("not Pressed"),
-        s7, mutHandler);
+        session, mutHandler);
 #endif
     }
   }
   void BindEventHandler(
-    UInputComponent & inputcomp,
-    EInputEvent const event,
-    s7_scheme * const ins7,
-    s7_pointer  const proc
+    UInputComponent &   inputcomp,
+    EInputEvent  const  event,
+    aboa_session const  ins7,
+    aboa_pointer const  proc
   ) {
     if (ins7 && proc && s7_is_procedure(proc)) {
-      s7 = ins7;
+      session = ins7;
       mutHandler = proc;
-      s7_gc_protect(s7, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
+      s7_gc_protect(session, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
       inputcomp.BindTouch(event, this, &UInputBinding::HandleEvent);
 #if ABOA_TRACING
       UE_LOG(LogAboaUE, Display,
-        TEXT("TRACE C++ BindEventHandler %s s7 %d handler %d"),
+        TEXT("TRACE C++ BindEventHandler %s session %d handler %d"),
         event == EInputEvent::IE_Pressed ? TEXT("Pressed") : TEXT("not Pressed"),
-        s7, mutHandler);
+        session, mutHandler);
 #endif
     }
   }
   void HandleAction() {
-    if (s7 && mutHandler) {
+    if (session && mutHandler) {
 #if ABOA_TRACING
     UE_LOG(LogAboaUE, Display,
-      TEXT("TRACE C++ HandleAction s7 %d handler %d"),
-      s7, mutHandler);
+      TEXT("TRACE C++ HandleAction session %d handler %d"),
+      session, mutHandler);
 #endif
-      s7_apply_function(s7, mutHandler, s7_nil(s7));
+      s7_apply_function(session, mutHandler, s7_nil(session));
     }
   }
   void HandleEvent(
     ETouchIndex::Type const FingerIndex,
     FVector           const Location
   ) {
-    if (s7 && mutHandler) {
+    if (session && mutHandler) {
 #if ABOA_TRACING
     UE_LOG(LogAboaUE, Display,
-      TEXT("TRACE C++ HandleEvent s7 %d handler %d"),
-      s7, mutHandler);
+      TEXT("TRACE C++ HandleEvent session %d handler %d"),
+      session, mutHandler);
 #endif
-      s7_apply_function(s7, mutHandler,
-        s7_cons(s7, s7_make_integer(s7, FingerIndex),
-          s7_cons(s7, scheme_ue_vector(s7, Location), s7_nil(s7))));
+      s7_apply_function(session, mutHandler,
+        s7_cons(session, s7_make_integer(session, FingerIndex),
+          s7_cons(session, aboa_ue_vector(session, Location), s7_nil(session))));
     }
   }
 };
@@ -874,79 +874,79 @@ static std::array input_events {
 
 static auto const name_ue_bind_input_action = "ue-bind-input-action";
 static auto
-ue_bind_input_action(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argpawn = scheme_arg_typed_or_error<APawn>(
-    s7, s7_car(args), 1, "pawn");
+ue_bind_input_action(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argpawn = aboa_arg_typed_or_error<APawn>(
+    session, s7_car(args), 1, "pawn");
   if (argpawn.index() == 1)
     return std::get<1>(argpawn).pointer;
   auto const pawn = std::get<0>(argpawn);
   if (!pawn)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argaction = scheme_arg_string_or_error(
-    s7, s7_cadr(args), 2, "action");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argaction = aboa_arg_string_or_error(
+    session, s7_cadr(args), 2, "action");
   if (argaction.index() == 1)
     return std::get<1>(argaction).pointer;
-  auto const argevent = scheme_arg_symbol_index_or_error(
-    s7, s7_caddr(args), 3, "event", input_symbols.data(), input_symbols.size());
+  auto const argevent = aboa_arg_symbol_index_or_error(
+    session, s7_caddr(args), 3, "event", input_symbols.data(), input_symbols.size());
   if (argevent.index() == 1)
     return std::get<1>(argevent).pointer;
   auto const inputevent = input_events[std::get<0>(argevent)];
-  auto const arghandler = scheme_arg_procedure_or_error(
-    s7, s7_cadddr(args), 4, "handler");
+  auto const arghandler = aboa_arg_procedure_or_error(
+    session, s7_cadddr(args), 4, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
   auto const inputcomp = MutPawnInputComponentOrError(
     *pawn, 0, name_ue_bind_input_action, "");
   if (!inputcomp)
-    return s7_f(s7); // TODO: @@@ REPORT ERROR TO SCHEME
+    return s7_f(session); // TODO: @@@ REPORT ERROR TO SCHEME
   auto const binding = NewObject<UInputBinding>();
   binding->BindAction(
-    *inputcomp, std::get<0>(argaction), inputevent, s7, handler);
+    *inputcomp, std::get<0>(argaction), inputevent, session, handler);
   // TODO: ### binding LEAKS FROM HERE
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_bind_input_touch = "ue-bind-input-touch";
 static auto
-ue_bind_input_touch(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argworld = scheme_arg_typed_or_error<UWorld>(
-    s7, s7_car(args), 1, "world");
+ue_bind_input_touch(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argworld = aboa_arg_typed_or_error<UWorld>(
+    session, s7_car(args), 1, "world");
   if (argworld.index() == 1)
     return std::get<1>(argworld).pointer;
   auto const world = std::get<0>(argworld);
   if (!world)
-    return s7_f(s7); // !!! scheme_arg already checks for null
-  auto const argevent = scheme_arg_symbol_index_or_error(
-    s7, s7_cadr(args), 2, "event", input_symbols.data(), input_symbols.size());
+    return s7_f(session); // !!! aboa_arg already checks for null
+  auto const argevent = aboa_arg_symbol_index_or_error(
+    session, s7_cadr(args), 2, "event", input_symbols.data(), input_symbols.size());
   if (argevent.index() == 1)
     return std::get<1>(argevent).pointer;
   auto const inputevent = input_events[std::get<0>(argevent)];
-  auto const arghandler = scheme_arg_procedure_or_error(
-    s7, s7_caddr(args), 3, "handler");
+  auto const arghandler = aboa_arg_procedure_or_error(
+    session, s7_caddr(args), 3, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
   auto const inputcomp = MutPlayerInputComponentOrError(
     *world, 0, name_ue_bind_input_touch, "");
   if (!inputcomp)
-    return s7_f(s7); // TODO: @@@ REPORT ERROR TO SCHEME
+    return s7_f(session); // TODO: @@@ REPORT ERROR TO SCHEME
   auto const binding = NewObject<UInputBinding>();
-  binding->BindEventHandler(*inputcomp, inputevent, s7, handler);
+  binding->BindEventHandler(*inputcomp, inputevent, session, handler);
   // TODO: ### binding LEAKS FROM HERE
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_find_uclass_by_name
                     = "ue-find-uclass-by-name";
 static auto            ue_find_uclass_by_name(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argname = scheme_arg_string_or_error(
-    s7, s7_car(args), 1, "name");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argname = aboa_arg_string_or_error(
+    session, s7_car(args), 1, "name");
   if (argname.index() == 1)
     return std::get<1>(argname).pointer;
-  return s7_make_c_pointer(s7,
+  return s7_make_c_pointer(session,
     FindObject<UClass>(ANY_PACKAGE,
       ANSI_TO_TCHAR(std::get<0>(argname))));
 }
@@ -954,8 +954,8 @@ static auto            ue_find_uclass_by_name(
 #if 0
 static auto
 ue_apply_procedure_on_world(
-  s7_scheme * const s7,
-  s7_pointer  const proc,
+  aboa_session const session,
+  aboa_pointer  const proc,
   UWorld & mutWorld
 ) -> void {
 #if ABOA_TRACING
@@ -963,101 +963,101 @@ ue_apply_procedure_on_world(
     TEXT("TRACE C++ ue_apply_procedure_on_world \"%s\""),
     *mutWorld.OriginalWorldName.ToString());
 #endif
-  s7_apply_function(s7, proc,
-    s7_cons(s7, s7_make_c_pointer(s7, &mutWorld), s7_nil(s7)));
+  s7_apply_function(session, proc,
+    s7_cons(session, s7_make_c_pointer(session, &mutWorld), s7_nil(session)));
 }
 
 static auto const name_ue_hook_on_world_added = "ue-hook-on-world-added";
 static auto
-ue_hook_on_world_added(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const arghandler = scheme_arg_procedure_or_error(
-    s7, s7_car(args), 1, "handler");
+ue_hook_on_world_added(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const arghandler = aboa_arg_procedure_or_error(
+    session, s7_car(args), 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
   auto * mutEngine = MutEngineOrError(name_ue_hook_on_world_added, "");
   if (!mutEngine)
-    return s7_f(s7); // TODO: @@@ REPORT ERROR TO SCHEME
-  s7_gc_protect(s7, handler); // TODO: @@@ PROTECTED INDEFINITELY
+    return s7_f(session); // TODO: @@@ REPORT ERROR TO SCHEME
+  s7_gc_protect(session, handler); // TODO: @@@ PROTECTED INDEFINITELY
 #if 0 // !!! OnWorldAdded() never gets called except in one case which is useless
   mutEngine->OnWorldAdded().AddLambda(
-    [s7, handler](UWorld * mutWorld) {
+    [session, handler](UWorld * mutWorld) {
       if (mutWorld)
-        ue_apply_procedure_on_world(s7, handler, *mutWorld);
+        ue_apply_procedure_on_world(session, handler, *mutWorld);
     });
 #endif
-  auto const lambda = [s7, handler]() {
+  auto const lambda = [session, handler]() {
     ApplyLambdaOnAllWorlds(
-      [s7, handler](UWorld & mutWorld) {
-        ue_apply_procedure_on_world(s7, handler, mutWorld);
+      [session, handler](UWorld & mutWorld) {
+        ue_apply_procedure_on_world(session, handler, mutWorld);
       });
   };
   if (GUnrealEd) // !!! only way to be notified of new worlds
     GUnrealEd->OnViewportClientListChanged().AddLambda(lambda);
   lambda();
-  return s7_t(s7);
+  return s7_t(session);
 }
 #endif
 
 static auto const name_ue_hook_on_game_viewport_subsystem_widget_added
                     = "ue-hook-on-game-viewport-subsystem-widget-added";
 static auto            ue_hook_on_game_viewport_subsystem_widget_added(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const arghandler = scheme_arg_procedure_or_error(
-    s7, s7_car(args), 1, "handler");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const arghandler = aboa_arg_procedure_or_error(
+    session, s7_car(args), 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
-  s7_gc_protect(s7, handler); // TODO: @@@ PROTECTED INDEFINITELY
+  s7_gc_protect(session, handler); // TODO: @@@ PROTECTED INDEFINITELY
   auto const ugvs = UGameViewportSubsystem::Get();
   if (!ugvs)
-    return s7_f(s7);
+    return s7_f(session);
   ugvs->OnWidgetAdded.AddLambda(
-    [s7, handler](UWidget* uwidget, ULocalPlayer* ulocalplayer) {
-      s7_apply_function(s7, handler,
-        s7_cons(s7, s7_make_c_pointer(s7, uwidget), s7_nil(s7)));
+    [session, handler](UWidget* uwidget, ULocalPlayer* ulocalplayer) {
+      s7_apply_function(session, handler,
+        s7_cons(session, s7_make_c_pointer(session, uwidget), s7_nil(session)));
     });
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_hook_on_world_begin_play = "ue-hook-on-world-begin-play";
 static auto
-ue_hook_on_world_begin_play(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const arghandler = scheme_arg_procedure_or_error(
-    s7, s7_car(args), 1, "handler");
+ue_hook_on_world_begin_play(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const arghandler = aboa_arg_procedure_or_error(
+    session, s7_car(args), 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
-  s7_gc_protect(s7, handler); // TODO: @@@ PROTECTED INDEFINITELY
+  s7_gc_protect(session, handler); // TODO: @@@ PROTECTED INDEFINITELY
 #if ABOA_TRACING
   UE_LOG(LogAboaUE, Display, TEXT("TRACE C++ %s"),
     ANSI_TO_TCHAR(name_ue_hook_on_world_begin_play));
 #endif
   FWorldDelegates::OnWorldInitializedActors.AddLambda(
-    [s7, handler](const UWorld::FActorsInitializedParams & params) {
+    [session, handler](const UWorld::FActorsInitializedParams & params) {
 #if ABOA_TRACING
       UE_LOG(LogAboaUE, Display, TEXT("TRACE C++ on world actors initialized"));
 #endif
       auto const world = params.World;
       if (world)
-        world->OnWorldBeginPlay.AddLambda([s7, handler, world]() {
-          s7_apply_function(s7, handler,
-            s7_cons(s7, s7_make_c_pointer(s7, world), s7_nil(s7)));
+        world->OnWorldBeginPlay.AddLambda([session, handler, world]() {
+          s7_apply_function(session, handler,
+            s7_cons(session, s7_make_c_pointer(session, world), s7_nil(session)));
         });
     });
-  ApplyLambdaOnAllWorlds([s7, handler](UWorld & mutWorld) {
+  ApplyLambdaOnAllWorlds([session, handler](UWorld & mutWorld) {
     if (mutWorld.HasBegunPlay())
-      s7_apply_function(s7, handler,
-        s7_cons(s7, s7_make_c_pointer(s7, &mutWorld), s7_nil(s7)));
+      s7_apply_function(session, handler,
+        s7_cons(session, s7_make_c_pointer(session, &mutWorld), s7_nil(session)));
   });
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_log = "ue-log";
 static auto
-ue_log(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  return call_lambda_with_s7_string(s7, args, name_ue_log,
+ue_log(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  return call_lambda_with_s7_string(session, args, name_ue_log,
     [](TCHAR const * const text) {
       UE_LOG(LogAboaUE, Display, TEXT("%s"), text);
     });
@@ -1067,311 +1067,311 @@ static auto const name_ue_material_instance_dynamic_set_scalar_parameter_value
   = "ue-material-instance-dynamic-set-scalar-parameter-value";
 static auto
 ue_material_instance_dynamic_set_scalar_parameter_value(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const arginst = scheme_arg_typed_mut_or_error<UMaterialInstanceDynamic>(
-    s7, s7_car(args), 1, "instance");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const arginst = aboa_arg_typed_mut_or_error<UMaterialInstanceDynamic>(
+    session, s7_car(args), 1, "instance");
   if (arginst.index() == 1)
     return std::get<1>(arginst).pointer;
-  auto const argname = scheme_arg_string_or_error(
-    s7, s7_cadr(args), 2, "name");
+  auto const argname = aboa_arg_string_or_error(
+    session, s7_cadr(args), 2, "name");
   if (argname.index() == 1)
     return std::get<1>(argname).pointer;
-  auto const argvalue = scheme_arg_real_or_error(
-    s7, s7_caddr(args), 3, "value");
+  auto const argvalue = aboa_arg_real_or_error(
+    session, s7_caddr(args), 3, "value");
   if (argvalue.index() == 1)
     return std::get<1>(argvalue).pointer;
   auto const instance = std::get<0>(arginst);
   if (!instance)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   instance->SetScalarParameterValue(
     std::get<0>(argname),
     std::get<0>(argvalue));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_player_controller_possess
                     = "ue-player-controller-possess";
 static auto            ue_player_controller_possess(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(s7);
-  auto const argindex = scheme_arg_integer_or_error(
-    s7, s7_car(args), 1, "index");
-  if (argindex.index() == 1) // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session);
+  auto const argindex = aboa_arg_integer_or_error(
+    session, s7_car(args), 1, "index");
+  if (argindex.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
     return std::get<1>(argindex).pointer;
-  auto const argpawn = scheme_arg_typed_or_error<APawn>(
-    s7, s7_cadr(args), 2, "pawn");
-  if (argpawn.index() == 1) // !!! scheme_arg_typed_or_error already checks for null
+  auto const argpawn = aboa_arg_typed_or_error<APawn>(
+    session, s7_cadr(args), 2, "pawn");
+  if (argpawn.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
     return std::get<1>(argpawn).pointer;
   auto const pawn = std::get<0>(argpawn);
   auto playcont = UGameplayStatics::GetPlayerController(
     world, std::get<0>(argindex));
   if (!playcont)
-    return s7_f(s7);
+    return s7_f(session);
   playcont->Possess(const_cast<APawn*>(pawn));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_primitive_component_add_force
                     = "ue-primitive-component-add-force";
 static auto            ue_primitive_component_add_force(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UPrimitiveComponent>(
-    s7, s7_car(args), 1, "component");
-  if (argcomp.index() == 1) // !!! scheme_arg_typed_or_error already checks for null
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
+    session, s7_car(args), 1, "component");
+  if (argcomp.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
-  auto const argimp = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "force");
+  auto const argimp = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "force");
   if (argimp.index() == 1)
     return std::get<1>(argimp).pointer;
   auto const force = std::get<0>(argimp).pointer;
   const_cast<UPrimitiveComponent*>(component)->AddForce(
     ue_vector_from_s7(force));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_primitive_component_add_impulse
                     = "ue-primitive-component-add-impulse";
 static auto            ue_primitive_component_add_impulse(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UPrimitiveComponent>(
-    s7, s7_car(args), 1, "component");
-  if (argcomp.index() == 1) // !!! scheme_arg_typed_or_error already checks for null
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
+    session, s7_car(args), 1, "component");
+  if (argcomp.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
-  auto const argimp = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "impulse");
+  auto const argimp = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "impulse");
   if (argimp.index() == 1)
     return std::get<1>(argimp).pointer;
   auto const impulse = std::get<0>(argimp).pointer;
   const_cast<UPrimitiveComponent*>(component)->AddImpulse(
     ue_vector_from_s7(impulse));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_primitive_component_get_material
   = "ue-primitive-component-get-material";
 static auto
 ue_primitive_component_get_material(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UPrimitiveComponent>(
-    s7, s7_car(args), 1, "component");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
+    session, s7_car(args), 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
-  auto const argindex = scheme_arg_integer_or_error(
-    s7, s7_cadr(args), 2, "index");
+  auto const argindex = aboa_arg_integer_or_error(
+    session, s7_cadr(args), 2, "index");
   if (argindex.index() == 1)
     return std::get<1>(argindex).pointer;
   auto const component = std::get<0>(argcomp);
   return component
-    ? s7_make_c_pointer(s7, component->GetMaterial(std::get<0>(argindex)))
-    : s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    ? s7_make_c_pointer(session, component->GetMaterial(std::get<0>(argindex)))
+    : s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
 }
 
 static auto const name_ue_primitive_component_set_material
   = "ue-primitive-component-set-material";
 static auto
 ue_primitive_component_set_material(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UPrimitiveComponent>(
-    s7, s7_car(args), 1, "component");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
+    session, s7_car(args), 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
   if (!component)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argindex = scheme_arg_integer_or_error(
-    s7, s7_cadr(args), 2, "index");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argindex = aboa_arg_integer_or_error(
+    session, s7_cadr(args), 2, "index");
   if (argindex.index() == 1)
     return std::get<1>(argindex).pointer;
-  auto const argmat = scheme_arg_typed_or_error<UMaterialInterface>(
-    s7, s7_caddr(args), 3, "material");
+  auto const argmat = aboa_arg_typed_or_error<UMaterialInterface>(
+    session, s7_caddr(args), 3, "material");
   if (argmat.index() == 1)
     return std::get<1>(argmat).pointer;
   auto const material = std::get<0>(argmat);
   const_cast<UPrimitiveComponent*>(component)->SetMaterial(
     std::get<0>(argindex), const_cast<UMaterialInterface*>(material));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_primitive_component_set_physics_angular_velocity_in_radians
                     = "ue-primitive-component-set-physics-angular-velocity-in-radians";
 static auto            ue_primitive_component_set_physics_angular_velocity_in_radians(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UPrimitiveComponent>(
-    s7, s7_car(args), 1, "component");
-  if (argcomp.index() == 1) // !!! scheme_arg_typed_or_error already checks for null
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
+    session, s7_car(args), 1, "component");
+  if (argcomp.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
-  auto const argimp = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "radians");
+  auto const argimp = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "radians");
   if (argimp.index() == 1)
     return std::get<1>(argimp).pointer;
   auto const radians = std::get<0>(argimp).pointer;
   const_cast<UPrimitiveComponent*>(component)->SetPhysicsAngularVelocityInRadians(
     ue_vector_from_s7(radians));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_primitive_component_set_simulate_physics
                     = "ue-primitive-component-set-simulate-physics";
 static auto            ue_primitive_component_set_simulate_physics(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argcomp = scheme_arg_typed_or_error<UPrimitiveComponent>(
-    s7, s7_car(args), 1, "component");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
+    session, s7_car(args), 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
   if (!component)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argsim = scheme_arg_boolean_or_error(
-    s7, s7_cadr(args), 2, "simulate");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argsim = aboa_arg_boolean_or_error(
+    session, s7_cadr(args), 2, "simulate");
   if (argsim.index() == 1)
     return std::get<1>(argsim).pointer;
   const_cast<UPrimitiveComponent*>(component)->SetSimulatePhysics(
     std::get<0>(argsim));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_print_string = "ue-print-string";
 static auto
-ue_print_string(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argworld = scheme_arg_typed_or_error<UWorld>(
-    s7, s7_car(args), 1, "world");
+ue_print_string(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argworld = aboa_arg_typed_or_error<UWorld>(
+    session, s7_car(args), 1, "world");
   if (argworld.index() == 1)
     return std::get<1>(argworld).pointer;
   auto const world = std::get<0>(argworld);
-  auto const argstring = scheme_arg_string_or_error(
-    s7, s7_cadr(args), 2, "string");
+  auto const argstring = aboa_arg_string_or_error(
+    session, s7_cadr(args), 2, "string");
   if (argstring.index() == 1)
     return std::get<1>(argstring).pointer;
   PrintStringToScreen(
     FString(ANSI_TO_TCHAR(std::get<0>(argstring))),
     world);
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_print_string_primary = "ue-print-string-primary";
 static auto
-ue_print_string_primary(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argstring = scheme_arg_string_or_error(
-    s7, s7_car(args), 1, "string");
+ue_print_string_primary(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argstring = aboa_arg_string_or_error(
+    session, s7_car(args), 1, "string");
   if (argstring.index() == 1)
     return std::get<1>(argstring).pointer;
   PrintStringToScreen(
     FString(ANSI_TO_TCHAR(std::get<0>(argstring))));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_scene_component_find_skeletal_mesh
   = "ue-scene-component-find-skeletal-mesh";
 static auto
-ue_scene_component_find_skeletal_mesh(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argchar = scheme_arg_typed_or_error<USceneComponent>(
-    s7, s7_car(args), 1, "component");
+ue_scene_component_find_skeletal_mesh(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argchar = aboa_arg_typed_or_error<USceneComponent>(
+    session, s7_car(args), 1, "component");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const component = std::get<0>(argchar);
   if (!component)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   TArray<USceneComponent*> children;
   component->GetChildrenComponents(true /* bIncludeAllDescendents */, children);
   for (auto const child : children) {
     auto const skelmesh = dynamic_cast<USkeletalMeshComponent*>(child);
     if (skelmesh)
-      return s7_make_c_pointer(s7, skelmesh);
+      return s7_make_c_pointer(session, skelmesh);
   }
-  return s7_nil(s7);
+  return s7_nil(session);
 }
 
 static auto const name_ue_scene_component_set_visibility
   = "ue-scene-component-set-visibility";
 static auto
-ue_scene_component_set_visibility(s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const argchar = scheme_arg_typed_or_error<USceneComponent>(
-    s7, s7_car(args), 1, "component");
+ue_scene_component_set_visibility(aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const argchar = aboa_arg_typed_or_error<USceneComponent>(
+    session, s7_car(args), 1, "component");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const component = std::get<0>(argchar);
   if (!component)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argtag = scheme_arg_boolean_or_error(
-    s7, s7_cadr(args), 2, "visible");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argtag = aboa_arg_boolean_or_error(
+    session, s7_cadr(args), 2, "visible");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   const_cast<USceneComponent*>(component)->SetVisibility(std::get<0>(argtag));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_ue_uobject_get_class_name
                     = "ue-uobject-get-class-name";
 static auto            ue_uobject_get_class_name(
-  s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const arguobj = scheme_arg_typed_or_error<UObject>(
-    s7, s7_car(args), 1, "uobject");
+  aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const arguobj = aboa_arg_typed_or_error<UObject>(
+    session, s7_car(args), 1, "uobject");
   if (arguobj.index() == 1)
     return std::get<1>(arguobj).pointer;
   auto const uobject = std::get<0>(arguobj);
   return uobject
-    ? s7_make_string(s7, TCHAR_TO_ANSI(*uobject->GetClass()->GetName()))
-    : s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    ? s7_make_string(session, TCHAR_TO_ANSI(*uobject->GetClass()->GetName()))
+    : s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
 }
 
 static auto const name_ue_uobject_get_display_name
                     = "ue-uobject-get-display-name";
 static auto            ue_uobject_get_display_name(
-  s7_scheme * s7, s7_pointer args) -> s7_pointer {
-  auto const arguobject = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "uobject");
+  aboa_session session, aboa_pointer args) -> aboa_pointer {
+  auto const arguobject = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "uobject");
   if (arguobject.index() == 1)
     return std::get<1>(arguobject).pointer;
   auto const uobject = std::get<0>(arguobject);
   if (!uobject)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_string(s7, TCHAR_TO_ANSI(
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_string(session, TCHAR_TO_ANSI(
     *UKismetSystemLibrary::GetDisplayName(uobject)));
 }
 
 static auto const name_ue_vector_angles_euler
                     = "ue-vector-angles-euler";
 static auto            ue_vector_angles_euler(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argvec = scheme_arg_float_vector_or_error(
-    s7, s7_car(args), 1, "vector");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argvec = aboa_arg_float_vector_or_error(
+    session, s7_car(args), 1, "vector");
   if (argvec.index() == 1)
     return std::get<1>(argvec).pointer;
   auto const vector = std::get<0>(argvec).pointer;
-  return scheme_ue_vector(s7,
+  return aboa_ue_vector(session,
     ue_vector_from_s7(vector).ToOrientationRotator().Euler());
 }
 
 static auto const name_ue_vector_rotate_euler
                     = "ue-vector-rotate-euler";
 static auto            ue_vector_rotate_euler(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argvec = scheme_arg_float_vector_or_error(
-    s7, s7_car(args), 1, "vector");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argvec = aboa_arg_float_vector_or_error(
+    session, s7_car(args), 1, "vector");
   if (argvec.index() == 1)
     return std::get<1>(argvec).pointer;
   auto const vector = std::get<0>(argvec).pointer;
-  auto const argang = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "angles");
+  auto const argang = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "angles");
   if (argang.index() == 1)
     return std::get<1>(argang).pointer;
   auto const angles = std::get<0>(argang).pointer;
-  return scheme_ue_vector(s7,
+  return aboa_ue_vector(session,
     FRotator3d::MakeFromEuler(
       ue_vector_from_s7(angles)).RotateVector(
       ue_vector_from_s7(vector)));
@@ -1380,54 +1380,54 @@ static auto            ue_vector_rotate_euler(
 static auto const name_ue_world_current_destroy_actor
                     = "ue-world-current-destroy-actor";
 static auto
-ue_world_current_destroy_actor(s7_scheme * s7, s7_pointer args) -> s7_pointer {
+ue_world_current_destroy_actor(aboa_session session, aboa_pointer args) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argactor = scheme_arg_typed_or_error<AActor>(
-    s7, s7_car(args), 1, "actor");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argactor = aboa_arg_typed_or_error<AActor>(
+    session, s7_car(args), 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
   return const_cast<UWorld*>(world)->DestroyActor(
       const_cast<AActor*>(actor))
-    ? s7_t(s7) : s7_f(s7);
+    ? s7_t(session) : s7_f(session);
 }
 
 static auto const name_ue_world_current_get_game_viewport
                     = "ue-world-current-get-game-viewport";
 static auto            ue_world_current_get_game_viewport(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  return s7_make_c_pointer(s7, world->GetGameViewport());
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  return s7_make_c_pointer(session, world->GetGameViewport());
 }
 
 static auto const name_ue_world_current_spawn_actor
                     = "ue-world-current-spawn-actor";
 static auto            ue_world_current_spawn_actor(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argclass = scheme_arg_typed_or_error<UClass>(
-    s7, s7_car(args), 1, "class");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argclass = aboa_arg_typed_or_error<UClass>(
+    session, s7_car(args), 1, "class");
   if (argclass.index() == 1)
     return std::get<1>(argclass).pointer;
   auto const uclass = std::get<0>(argclass);
   if (!uclass)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argloc = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "location");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argloc = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "location");
   if (argloc.index() == 1)
     return std::get<1>(argloc).pointer;
-  auto const argrot = scheme_arg_float_vector_or_error(
-    s7, s7_caddr(args), 3, "rotation");
+  auto const argrot = aboa_arg_float_vector_or_error(
+    session, s7_caddr(args), 3, "rotation");
   if (argrot.index() == 1)
     return std::get<1>(argrot).pointer;
   auto const location = ue_vector_from_s7( std::get<0>(argloc).pointer);
@@ -1437,27 +1437,27 @@ static auto            ue_world_current_spawn_actor(
   auto actor = const_cast<UWorld*>(world)->SpawnActor(
                const_cast<UClass*>(uclass), &location, &rotation, params);
   auto acomp = actor->FindComponentByClass<UAboaActorComponent>();
-  return s7_cons(s7, s7_make_c_pointer(s7, actor),
-                     s7_make_c_pointer(s7, acomp));
+  return s7_cons(session, s7_make_c_pointer(session, actor),
+                     s7_make_c_pointer(session, acomp));
 }
 
 static auto const name_ue_world_ray_hit
                     = "ue-world-ray-hit";
 static auto            ue_world_ray_hit(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const arguobj = scheme_arg_typed_or_error<UObject>(
-    s7, s7_car(args), 1, "uobject");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const arguobj = aboa_arg_typed_or_error<UObject>(
+    session, s7_car(args), 1, "uobject");
   if (arguobj.index() == 1)
     return std::get<1>(arguobj).pointer;
   auto const uobject = std::get<0>(arguobj);
-  auto const argstart = scheme_arg_float_vector_or_error(
-    s7, s7_cadr(args), 2, "start");
+  auto const argstart = aboa_arg_float_vector_or_error(
+    session, s7_cadr(args), 2, "start");
   if (argstart.index() == 1)
     return std::get<1>(argstart).pointer;
   auto const start = std::get<0>(argstart).pointer;
-  auto const argend = scheme_arg_float_vector_or_error(
-    s7, s7_caddr(args), 3, "end");
+  auto const argend = aboa_arg_float_vector_or_error(
+    session, s7_caddr(args), 3, "end");
   if (argend.index() == 1)
     return std::get<1>(argend).pointer;
   auto const end = std::get<0>(argend).pointer;
@@ -1472,75 +1472,75 @@ static auto            ue_world_ray_hit(
     EDrawDebugTrace::None,
     res, true); // bIgnoreSelf
   return hit
-    ? s7_list(            s7, 3,
-        s7_make_c_pointer(s7, res.HitObjectHandle.FetchActor()),
-        s7_make_c_pointer(s7, res.Component.Get()),
-        s7_make_real(     s7, res.Distance))
-    : s7_f(               s7);
+    ? s7_list(            session, 3,
+        s7_make_c_pointer(session, res.HitObjectHandle.FetchActor()),
+        s7_make_c_pointer(session, res.Component.Get()),
+        s7_make_real(     session, res.Distance))
+    : s7_f(               session);
 }
 
 static auto const name_umg_image_set_brush_from_texture
                     = "umg-image-set-brush-from-texture";
 static auto            umg_image_set_brush_from_texture(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argimage = scheme_arg_typed_mut_or_error<UImage>(
-    s7, s7_car(args), 1, "image");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argimage = aboa_arg_typed_mut_or_error<UImage>(
+    session, s7_car(args), 1, "image");
   if (argimage.index() == 1)
     return std::get<1>(argimage).pointer;
   auto const image = std::get<0>(argimage);
   if (!image)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argtexture = scheme_arg_typed_mut_or_error<UTexture2D>(
-    s7, s7_cadr(args), 2, "texture");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argtexture = aboa_arg_typed_mut_or_error<UTexture2D>(
+    session, s7_cadr(args), 2, "texture");
   if (argtexture.index() == 1)
     return std::get<1>(argtexture).pointer;
   auto const texture = std::get<0>(argtexture);
   if (!texture)
-    return s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
-  auto const argmatch = scheme_arg_boolean_or_error(
-    s7, s7_caddr(args), 3, "match");
+    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+  auto const argmatch = aboa_arg_boolean_or_error(
+    session, s7_caddr(args), 3, "match");
   if (argmatch.index() == 1)
     return std::get<1>(argmatch).pointer;
   image->SetBrushFromTexture(texture, std::get<0>(argmatch));
-  return s7_t(s7);
+  return s7_t(session);
 }
 
 static auto const name_umg_panel_widget_get_child_at
                     = "umg-panel-widget-get-child-at";
 static auto            umg_panel_widget_get_child_at(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argpanel = scheme_arg_typed_or_error<UPanelWidget>(
-    s7, s7_car(args), 1, "panel");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argpanel = aboa_arg_typed_or_error<UPanelWidget>(
+    session, s7_car(args), 1, "panel");
   if (argpanel.index() == 1)
     return std::get<1>(argpanel).pointer;
   auto const panel = std::get<0>(argpanel);
   if (!panel || !panel->CanHaveMultipleChildren())
-    return s7_f(s7); // ### TODO: INDICATE ERROR
-  auto const argindex = scheme_arg_integer_or_error(
-    s7, s7_cadr(args), 2, "index");
+    return s7_f(session); // ### TODO: INDICATE ERROR
+  auto const argindex = aboa_arg_integer_or_error(
+    session, s7_cadr(args), 2, "index");
   if (argindex.index() == 1)
     return std::get<1>(argindex).pointer;
   auto const index = std::get<0>(argindex);
   if (index >= panel->GetChildrenCount())
-    return s7_f(s7); // ### TODO: INDICATE ERROR
-  return s7_make_c_pointer(s7, panel->GetChildAt(index));
+    return s7_f(session); // ### TODO: INDICATE ERROR
+  return s7_make_c_pointer(session, panel->GetChildAt(index));
 }
 
 static auto const name_umg_user_widget_get_root_widget
                     = "umg-user-widget-get-root-widget";
 static auto            umg_user_widget_get_root_widget(
-  s7_scheme * s7, s7_pointer args
-) -> s7_pointer {
-  auto const argwid = scheme_arg_typed_or_error<UUserWidget>(
-    s7, s7_car(args), 1, "widget");
+  aboa_session session, aboa_pointer args
+) -> aboa_pointer {
+  auto const argwid = aboa_arg_typed_or_error<UUserWidget>(
+    session, s7_car(args), 1, "widget");
   if (argwid.index() == 1)
     return std::get<1>(argwid).pointer;
   auto const widget = std::get<0>(argwid);
   return widget
-    ? s7_make_c_pointer(s7, widget->GetRootWidget())
-    : s7_f(s7); // !!! scheme_arg_typed_or_error already checks for null
+    ? s7_make_c_pointer(session, widget->GetRootWidget())
+    : s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
 }
 
 static auto function_help_string(
@@ -1551,304 +1551,304 @@ static auto function_help_string(
 }
 
 auto bootAboaUe() -> AboaUeMutant {
-  auto s7session = s7_init();
-  if (!s7session) {
-    UE_LOG(LogAboaUE, Error, TEXT("Failed to init s7 Scheme"))
+  auto session = s7_init();
+  if (!session) {
+    UE_LOG(LogAboaUE, Error, TEXT("Failed to init aboa session"))
     return {};
   }
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_attach_to_actor,
          ue_actor_attach_to_actor,
     3, 1, false, function_help_string(
     name_ue_actor_attach_to_actor,
       " actor parent rules socket").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_attach_to_skeletal_mesh_component_socket,
          ue_actor_attach_to_skeletal_mesh_component_socket,
     3, 0, false, function_help_string(
     name_ue_actor_attach_to_skeletal_mesh_component_socket,
       " actor component rules socket").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_detach_from_actor,
          ue_actor_detach_from_actor,
     2, 0, false, function_help_string(
     name_ue_actor_detach_from_actor,
       " actor rules").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_get_attach_parent_actor,
          ue_actor_get_attach_parent_actor,
     1, 0, false, function_help_string(
     name_ue_actor_get_attach_parent_actor,
       " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_get_attached_actors,
          ue_actor_get_attached_actors,
     1, 0, false, function_help_string(
     name_ue_actor_get_attached_actors,
       " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_get_audio_components,
          ue_actor_get_audio_components,
     1, 0, false, function_help_string(
     name_ue_actor_get_audio_components,
     " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_get_location, ue_actor_get_location, 1, 0, false,
     function_help_string(  name_ue_actor_get_location,  " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_set_location, ue_actor_set_location, 2, 0, false,
     function_help_string(  name_ue_actor_set_location, " actor location").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_get_parent_actor,
          ue_actor_get_parent_actor,
     1, 0, false, function_help_string(
     name_ue_actor_get_parent_actor,
       " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_get_root,
          ue_actor_get_root,
     1, 0, false, function_help_string(
     name_ue_actor_get_root,
       " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_get_scale,
          ue_actor_get_scale,
     1, 0, false, function_help_string(
     name_ue_actor_get_scale,
       " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_set_scale,
          ue_actor_set_scale,
     2, 0, false, function_help_string(
     name_ue_actor_set_scale,
       " actor scale").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_has_tag,
          ue_actor_has_tag,
     2, 0, false, function_help_string(
     name_ue_actor_has_tag,
       " actor tag").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_match_tag,
          ue_actor_match_tag,
     2, 0, false, function_help_string(
     name_ue_actor_match_tag,
       " actor tag").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_is_hidden,
          ue_actor_is_hidden,
     1, 0, false, function_help_string(
     name_ue_actor_is_hidden,
       " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_set_hidden,
          ue_actor_set_hidden,
     2, 0, false, function_help_string(
     name_ue_actor_set_hidden,
       " actor hidden").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_is_attached_to,
          ue_actor_is_attached_to,
     2, 0, false, function_help_string(
     name_ue_actor_is_attached_to,
       " actor other").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_component_get_owner,
          ue_actor_component_get_owner,
     1, 0, false, function_help_string(
     name_ue_actor_component_get_owner,
       " component").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_actor_component_has_tag,
          ue_actor_component_has_tag,
     2, 0, false, function_help_string(
     name_ue_actor_component_has_tag,
       " component tag").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_audio_component_play,
          ue_audio_component_play,
     2, 0, false, function_help_string(
     name_ue_audio_component_play,
       " component start").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_audio_component_stop_delayed,
          ue_audio_component_stop_delayed,
     2, 0, false, function_help_string(
     name_ue_audio_component_stop_delayed,
       " component delay").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_character_get_mesh,
          ue_character_get_mesh,
     1, 0, false, function_help_string(
     name_ue_character_get_mesh,
       " character").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_bind_input_action, ue_bind_input_action, 4, 0, false,
     function_help_string( name_ue_bind_input_action, " pawn action input handler").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_bind_input_touch, ue_bind_input_touch, 3, 0, false,
     function_help_string(name_ue_bind_input_touch, " world event handler").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_find_uclass_by_name,
          ue_find_uclass_by_name,
     1, 0, false, function_help_string(
     name_ue_find_uclass_by_name,
       " name").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_hook_on_game_viewport_subsystem_widget_added,
          ue_hook_on_game_viewport_subsystem_widget_added,
     1, 0, false,
     function_help_string(
     name_ue_hook_on_game_viewport_subsystem_widget_added,
       " handler").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_hook_on_world_begin_play, ue_hook_on_world_begin_play, 1, 0, false,
     function_help_string(name_ue_hook_on_world_begin_play, " handler").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_log, ue_log, 1, 0, false,
     function_help_string(name_ue_log, " string").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_material_instance_dynamic_set_scalar_parameter_value,
          ue_material_instance_dynamic_set_scalar_parameter_value,
     3, 0, false, function_help_string(
     name_ue_material_instance_dynamic_set_scalar_parameter_value,
       " instance name value").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_player_controller_possess,
          ue_player_controller_possess,
     2, 0, false, function_help_string(
     name_ue_player_controller_possess,
       " index pawn").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_primitive_component_add_force,
          ue_primitive_component_add_force,
     2, 0, false, function_help_string(
     name_ue_primitive_component_add_force,
       " component force").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_primitive_component_add_impulse,
          ue_primitive_component_add_impulse,
     2, 0, false, function_help_string(
     name_ue_primitive_component_add_impulse,
       " component impulse").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_primitive_component_get_material,
          ue_primitive_component_get_material,
     2, 0, false, function_help_string(
     name_ue_primitive_component_get_material,
       " component index").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_primitive_component_set_material,
          ue_primitive_component_set_material,
     3, 0, false, function_help_string(
     name_ue_primitive_component_set_material,
       " component index material").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_primitive_component_set_physics_angular_velocity_in_radians,
          ue_primitive_component_set_physics_angular_velocity_in_radians,
     2, 0, false, function_help_string(
     name_ue_primitive_component_set_physics_angular_velocity_in_radians,
       " component radians").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_primitive_component_set_simulate_physics,
          ue_primitive_component_set_simulate_physics,
     2, 0, false, function_help_string(
     name_ue_primitive_component_set_simulate_physics,
       " component simulate").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_print_string, ue_print_string, 2, 0, false,
     function_help_string(name_ue_print_string, " world string)").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_print_string_primary, ue_print_string_primary, 1, 0, false,
     function_help_string(name_ue_print_string_primary, " string)").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_scene_component_find_skeletal_mesh,
          ue_scene_component_find_skeletal_mesh,
     1, 0, false, function_help_string(
     name_ue_scene_component_find_skeletal_mesh,
     " component").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_scene_component_set_visibility,
          ue_scene_component_set_visibility,
     2, 0, false, function_help_string(
     name_ue_scene_component_set_visibility,
     " component visible").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_uobject_get_class_name,
          ue_uobject_get_class_name,
     1, 0, false, function_help_string(
     name_ue_uobject_get_class_name,
       " uobject").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_uobject_get_display_name,
          ue_uobject_get_display_name,
     1, 0, false, function_help_string(
     name_ue_uobject_get_display_name,
       " uobject").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_vector_angles_euler,
          ue_vector_angles_euler,
     1, 0, false, function_help_string(
     name_ue_vector_angles_euler,
       " vector").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_vector_rotate_euler,
          ue_vector_rotate_euler,
     2, 0, false, function_help_string(
     name_ue_vector_rotate_euler,
       " vector angles").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_world_current_destroy_actor,
          ue_world_current_destroy_actor,
     1, 0, false, function_help_string(
     name_ue_world_current_destroy_actor,
       " actor").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_world_current_get_game_viewport,
          ue_world_current_get_game_viewport,
     0, 0, false, function_help_string(
     name_ue_world_current_get_game_viewport,
       "").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_world_current_spawn_actor,
          ue_world_current_spawn_actor,
     3, 0, false, function_help_string(
     name_ue_world_current_spawn_actor,
       " class location rotation").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_ue_world_ray_hit,
          ue_world_ray_hit,
     3, 0, false, function_help_string(
     name_ue_world_ray_hit,
       " uobject start end").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_umg_image_set_brush_from_texture,
          umg_image_set_brush_from_texture,
     3, 0, false, function_help_string(
     name_umg_image_set_brush_from_texture,
       " image texture match").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_umg_panel_widget_get_child_at,
          umg_panel_widget_get_child_at,
     2, 0, false, function_help_string(
     name_umg_panel_widget_get_child_at,
       " panel index").c_str());
-  s7_define_function(s7session,
+  s7_define_function(session,
     name_umg_user_widget_get_root_widget,
          umg_user_widget_get_root_widget,
     1, 0, false, function_help_string(
     name_umg_user_widget_get_root_widget,
       " widget").c_str());
 
-  FString const scmPath = PluginSubpath(
+  FString const aboaPath = PluginSubpath(
     ANSI_TO_TCHAR("AboaUE"),
     ANSI_TO_TCHAR("Source/aboa"));
 #if ABOA_TRACING
   UE_LOG(LogAboaUE, Display,
-    TEXT("BEGIN listing scm path %s"), *scmPath);
+    TEXT("BEGIN listing aboa path %s"), *aboaPath);
   const FString result =
     FPlatformFileManager::Get().GetPlatformFile().IterateDirectory(
-      *scmPath,
+      *aboaPath,
       [] (TCHAR const *const name, bool isDir) {
         UE_LOG(LogAboaUE, Display, TEXT("%s"),
           *(FString(isDir ? "<D> " : "<F> ") +
@@ -1858,12 +1858,12 @@ auto bootAboaUe() -> AboaUeMutant {
     ? "..END" : "FAILED";
   UE_LOG(LogAboaUE, Display, TEXT("%s"), *result);
 #endif
-  AboaUeMutant const mutant = {{scmPath}, s7session};
+  AboaUeMutant const mutant = {{aboaPath}, session};
   auto const code = loadAboaUeCode(
-    FPaths::Combine(scmPath, TEXT("boot.aboa")));
+    FPaths::Combine(aboaPath, TEXT("boot.aboa")));
   if (!code.source.IsEmpty()) {
     auto result = runAboaUeCode(mutant, code);
-    UE_LOG(LogAboaUE, Log, TEXT("Scheme session booted: %s"),
+    UE_LOG(LogAboaUE, Log, TEXT("Booted aboa session: %s"),
       *stringFromAboaUeDataDict(result, "result")
     );
   }
@@ -1878,8 +1878,8 @@ auto loadAboaUeCode(FString const &path) -> AboaUeCode {
 }
 
 auto makeAboaUeResult(
-  AboaUeMutant  const & mutant,
-  s7_pointer    const & s7obj
+  AboaUeMutant const & mutant,
+  aboa_pointer const & s7obj
 ) -> AboaUeDataDict {
   auto ref =
     s7_is_float_vector(s7obj)
@@ -1889,11 +1889,11 @@ auto makeAboaUeResult(
        && (s7_vector_length(s7obj) > 0)
        && s7_is_float_vector(s7_vector_elements(s7obj)[0]))
       ? makeAboaUeDataVectorArray( // TODO: ### ALLOCATED
-          alloc_ue_vector_array_from_s7(mutant.s7session, s7obj))
+          alloc_ue_vector_array_from_s7(mutant.session, s7obj))
       // ### TODO HANDLE OTHER TYPES
       : makeAboaUeDataString(
           *new FString(ANSI_TO_TCHAR(
-            s7_object_to_c_string(mutant.s7session, s7obj))));
+            s7_object_to_c_string(mutant.session, s7obj))));
   return makeAboaUeDataDict({{"result", ref}});
 }
 
@@ -1907,7 +1907,7 @@ auto callAboaUeCode(
   for (auto & arg : args) {
     auto & key = arg.first;
     auto & ref = arg.second;
-    s7_pointer s7value = s7_nil(mutant.s7session);
+    aboa_pointer s7value = s7_nil(mutant.session);
     switch (ref.type) {
       case AboaUeDataType::ActorRef : {
         auto op = ueActorPtrFromAny(ref.any);
@@ -1915,7 +1915,7 @@ auto callAboaUeCode(
           TEXT("runAboaUeCode(...) arg type is not a ActorRef"))
         else
           s7value = s7_make_c_pointer(
-            mutant.s7session, const_cast<AActor *>(op));
+            mutant.session, const_cast<AActor *>(op));
         break;
       }
       case AboaUeDataType::Bool : {
@@ -1927,7 +1927,7 @@ auto callAboaUeCode(
         if (!fp) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not a float"))
         else
-          s7value = s7_make_real(mutant.s7session, *fp);
+          s7value = s7_make_real(mutant.session, *fp);
         break;
       }
       case AboaUeDataType::MapNameUptr : {
@@ -1935,7 +1935,7 @@ auto callAboaUeCode(
         if (!map) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not MapNameUptr"));
         s7value = s7_hash_table_from_ue_map_name_uptr(
-          mutant.s7session, map ? *map : TMap<FName,TObjectPtr<UObject>>());
+          mutant.session, map ? *map : TMap<FName,TObjectPtr<UObject>>());
         break;
       }
       case AboaUeDataType::String : {
@@ -1946,7 +1946,7 @@ auto callAboaUeCode(
         auto op = ueObjectPtrFromAny(ref.any);
         // TODO: ### value can be null, but also null if incorrect type
         s7value = s7_make_c_pointer(
-          mutant.s7session, const_cast<UObject *>(op));
+          mutant.session, const_cast<UObject *>(op));
         break;
       }
       case AboaUeDataType::UobjectRef : {
@@ -1955,23 +1955,23 @@ auto callAboaUeCode(
           TEXT("runAboaUeCode(...) arg type is not a UobjectRef"))
         else
           s7value = s7_make_c_pointer(
-            mutant.s7session, const_cast<UObject *>(op));
+            mutant.session, const_cast<UObject *>(op));
         break;
       }
       case AboaUeDataType::Vector : {
         auto vp = ueVectorPtrFromAny(ref.any);
         if (!vp) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not Vector"));
-        s7value = scheme_ue_vector(
-          mutant.s7session, vp ? *vp : FVector());
+        s7value = aboa_ue_vector(
+          mutant.session, vp ? *vp : FVector());
         break;
       }
       case AboaUeDataType::VectorArray : {
         auto vap = ueVectorArrayPtrFromAny(ref.any);
         if (!vap) UE_LOG(LogAboaUE, Error,
           TEXT("runAboaUeCode(...) arg type is not VectorArray"));
-        s7value = scheme_ue_vector_array(
-          mutant.s7session, vap ? *vap : TArray<FVector>());
+        s7value = aboa_ue_vector_array(
+          mutant.session, vap ? *vap : TArray<FVector>());
         break;
       }
     }
@@ -1980,14 +1980,14 @@ auto callAboaUeCode(
     mutCallExpr += " " ;
     mutCallExpr += argName;
     mutProtectStack.push(
-      s7_gc_protect(mutant.s7session,
-        s7_define_constant(mutant.s7session, argName.c_str(), s7value)));
+      s7_gc_protect(mutant.session,
+        s7_define_constant(mutant.session, argName.c_str(), s7value)));
   }
   mutCallExpr += ')';
   auto result = makeAboaUeResult(mutant,
-    s7_eval_c_string(mutant.s7session, mutCallExpr.c_str()));
+    s7_eval_c_string(mutant.session, mutCallExpr.c_str()));
   while (!mutProtectStack.empty()) {
-    s7_gc_unprotect_at(mutant.s7session, mutProtectStack.top());
+    s7_gc_unprotect_at(mutant.session, mutProtectStack.top());
     mutProtectStack.pop();
   }
   return result;
@@ -2000,7 +2000,7 @@ auto runAboaUeCode(
   AboaUeDataDict  const & args
 ) -> AboaUeDataDict {
   auto s7obj = s7_eval_c_string(
-    mutant.s7session, TCHAR_TO_ANSI(*code.source));
+    mutant.session, TCHAR_TO_ANSI(*code.source));
   return callee.IsEmpty()
     ? makeAboaUeResult(mutant, s7obj)
     : callAboaUeCode(mutant, callee, args);
@@ -2061,7 +2061,7 @@ static void logErrorMap(
     *key);
 }
 
-static auto schemeUeDataRefInDict(
+static auto aboaUeDataRefInDict(
   char const *    const   callerName,
   AboaUeDataDict  const & dict,
   FString         const & key,
@@ -2081,7 +2081,7 @@ auto floatFromAboaUeDataDict(
   AboaUeDataDict  const & dict,
   FString         const & key
 ) -> float {
-  auto refOrNull = schemeUeDataRefInDict(
+  auto refOrNull = aboaUeDataRefInDict(
     "floatFromAboaUeDataDict", dict, key,
     AboaUeDataType::Float);
   if (refOrNull) {
@@ -2103,7 +2103,7 @@ auto stringFromAboaUeDataDict(
   AboaUeDataDict  const & dict,
   FString         const & key
 ) -> FString {
-  auto refOrNull = schemeUeDataRefInDict(
+  auto refOrNull = aboaUeDataRefInDict(
     "stringFromAboaUeDataDict", dict, key,
     AboaUeDataType::String);
   if (refOrNull) {
@@ -2125,7 +2125,7 @@ auto vectorArrayFromAboaUeDataDict(
   AboaUeDataDict const & dict,
   FString        const & key
 ) -> TArray<FVector> {
-  auto refOrNull = schemeUeDataRefInDict(
+  auto refOrNull = aboaUeDataRefInDict(
     "vectorArrayFromAboaUeDataDict", dict, key,
     AboaUeDataType::VectorArray);
   if (refOrNull) {

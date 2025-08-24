@@ -18,7 +18,14 @@ typedef void * AboaUeDataAny;
 
 #include <map>
 
-struct s7_scheme;
+// !!! s7 types exposed, without definition, for now
+struct  s7_cell;
+struct  s7_scheme;
+typedef s7_cell   * aboa_pointer;
+typedef s7_scheme * aboa_session;
+    // ^ we cannot use std::shared_ptr<...>
+    //              or std::unique_ptr<...>
+    // because struct s7_scheme is incomplete in s7.h
 
 struct AboaUeCode {
   FString const path;
@@ -49,11 +56,8 @@ struct AboaUeState {
 };
 
 struct AboaUeMutant {
-  AboaUeState const state;
-  s7_scheme * const s7session;
-    // ^ we cannot use std::shared_ptr<s7_scheme>
-    //              or std::unique_ptr<s7_scheme>
-    // because struct s7_scheme is incomplete in s7.h
+  AboaUeState  const state;
+  aboa_session const session;
 };
 
 auto bootAboaUe() -> AboaUeMutant;

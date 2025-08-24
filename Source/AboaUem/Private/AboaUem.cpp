@@ -10,12 +10,12 @@ IMPLEMENT_MODULE(FAboaUem, AboaUem)
 
 void FAboaUem::StartupModule() {
   _sessionMutant = std::make_unique<AboaUeMutant>(
-    bootAboaUe());
+  bootAboaUe());
 }
 
 void FAboaUem::ShutdownModule() {
-  if (_sessionMutant->s7session)
-    s7_free(_sessionMutant->s7session);
+  if (      _sessionMutant->session)
+    s7_free(_sessionMutant->session);
 }
 
 auto FAboaUem::callCode( // declaration in aboa-ue.h
