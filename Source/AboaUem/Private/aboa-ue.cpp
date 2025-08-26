@@ -37,18 +37,14 @@
 #include <stack>
 #include <string>
 #include <string_view>
-#include <variant>
 
 #define ABOA_TRACING 0
 
 DECLARE_LOG_CATEGORY_EXTERN(LogAboaUE, Log, All);
 DEFINE_LOG_CATEGORY(LogAboaUE);
 
-struct aboa_pointer_error { aboa_pointer const pointer; };
-struct aboa_pointer_valid { aboa_pointer const pointer; };
-
 static auto
-aboa_arg_boolean_or_error(
+aboaue_arg_boolean_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
@@ -62,7 +58,7 @@ aboa_arg_boolean_or_error(
 }
 
 static auto
-aboa_arg_c_pointer_or_error(
+aboaue_arg_c_pointer_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
@@ -76,7 +72,7 @@ aboa_arg_c_pointer_or_error(
 }
 
 static auto
-aboa_arg_real_or_error(
+aboaue_arg_real_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
@@ -90,7 +86,7 @@ aboa_arg_real_or_error(
 }
 
 static auto
-aboa_arg_float_vector_or_error(
+aboaue_arg_float_vector_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
@@ -104,7 +100,7 @@ aboa_arg_float_vector_or_error(
 }
 
 static auto
-aboa_arg_integer_or_error(
+aboaue_arg_integer_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
@@ -118,21 +114,28 @@ aboa_arg_integer_or_error(
 }
 
 static auto
-aboa_arg_list_or_error(
+aboaue_arg(
   aboa_session const session,
-  aboa_pointer const arg,
+  aboa_pointer const args,
   int          const index,
   char const * const name
 ) -> std::variant<aboa_pointer,aboa_pointer_error> {
-  if (s7_is_list(session, arg))
-    return arg;
-  else
+  if (s7_is_list(session, args)) {
+    switch (index) {
+      case 1 : return s7_car(   args);
+      case 2 : return s7_cadr(  args);
+      case 3 : return s7_caddr( args);
+      case 4 : return s7_cadddr(args);
+    }
+    return aboa_pointer_error({s7_wrong_number_of_args_error(
+            session, name, args)});
+  } else
     return aboa_pointer_error({s7_wrong_type_arg_error(
-      session, name, index, arg, "a list")});
+            session, name, 0, args, "args is not a list")});
 }
 
 static auto
-aboa_arg_procedure_or_error(
+aboaue_arg_procedure_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
@@ -146,21 +149,7 @@ aboa_arg_procedure_or_error(
 }
 
 static auto
-aboa_arg_string_or_error(
-  aboa_session const session,
-  aboa_pointer const arg,
-  int          const index,
-  char const * const name
-) -> std::variant<char const *,aboa_pointer_error> {
-  if (s7_is_string(arg))
-    return s7_string(arg);
-  else
-    return aboa_pointer_error({s7_wrong_type_arg_error(
-      session, name, index, arg, "a string")});
-}
-
-static auto
-aboa_arg_symbol_or_error(
+aboaue_arg_symbol_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
@@ -174,7 +163,7 @@ aboa_arg_symbol_or_error(
 }
 
 static auto
-aboa_arg_symbol_index_or_error(
+aboaue_arg_symbol_index_or_error(
   aboa_session      const session,
   aboa_pointer      const arg,
   int               const index,
@@ -182,7 +171,7 @@ aboa_arg_symbol_index_or_error(
   std::string_view  const choices[], // !!! cannot use std::array
   int               const choice_count
 ) -> std::variant<int,aboa_pointer_error> {
-  auto const symbol = aboa_arg_symbol_or_error(session, arg, index, name);
+  auto const symbol = aboaue_arg_symbol_or_error(session, arg, index, name);
   if (symbol.index() == 1)
     return std::get<1>(symbol);
   auto const chars = std::get<0>(symbol);
@@ -208,33 +197,13 @@ aboa_arg_symbol_index_or_error(
 
 template <class T>
 static auto
-aboa_arg_typed_or_error(
-  aboa_session const session,
-  aboa_pointer const arg,
-  int          const index,
-  char const * const name
-) -> std::variant<T const *,aboa_pointer_error> {
-  auto const argcptr = aboa_arg_c_pointer_or_error(session, arg, index, name);
-  if (argcptr.index() == 1)
-    return std::get<1>(argcptr);
-  auto const typed = const_cast<T const *>(
-    reinterpret_cast<T*>(s7_c_pointer(std::get<0>(argcptr).pointer))); // TODO: ### YIKES!
-  if (!typed)
-    return aboa_pointer_error({s7_wrong_type_arg_error(
-      session, name, index, arg, "no arg")});
-  else
-    return typed;
-}
-
-template <class T>
-static auto
-aboa_arg_typed_mut_or_error(
+aboaue_arg_typed_mut_or_error(
   aboa_session const session,
   aboa_pointer const arg,
   int          const index,
   char const * const name
 ) -> std::variant<T *,aboa_pointer_error> {
-  auto const argcptr = aboa_arg_c_pointer_or_error(session, arg, index, name);
+  auto const argcptr = aboaue_arg_c_pointer_or_error(session, arg, index, name);
   if (argcptr.index() == 1)
     return std::get<1>(argcptr);
   auto const typed = const_cast<T *>(
@@ -328,7 +297,7 @@ call_lambda_with_s7_string(
   char const * const name,
   void (* const lambda)(TCHAR const * const)
 ) -> aboa_pointer {
-  auto const arg = aboa_arg_string_or_error(session, s7_car(args), 1, name);
+  auto const arg = aboaue_arg_string_or_error(session, args, 1, name);
   if (arg.index() == 1)
     return std::get<1>(arg).pointer;
   lambda(ANSI_TO_TCHAR(std::get<0>(arg)));
@@ -353,21 +322,21 @@ static auto const name_ue_actor_attach_to_actor
 static auto            ue_actor_attach_to_actor(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argparent = aboa_arg_typed_or_error<AActor>(
-    session, s7_cadr(args), 2, "parent");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argparent = aboaue_arg_typed_or_error<AActor>(
+    session, args, 2, "parent");
   if (argparent.index() == 1)
     return std::get<1>(argparent).pointer;
   auto const parent = std::get<0>(argparent);
   if (!parent)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argrules = aboa_arg_symbol_index_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argrules = aboaue_arg_symbol_index_or_error(
     session, s7_caddr(args), 3, "rules", attachrules_symbols.data(), attachrules_symbols.size());
   if (argrules.index() == 1)
     return std::get<1>(argrules).pointer;
@@ -375,8 +344,8 @@ static auto            ue_actor_attach_to_actor(
   FName socket = NAME_None;
   if (s7_list_length(session, args) > 3) {
     // !!! NOTE: UE 5.2.1 C++ code will ignore any socket name provided
-    auto const argsock = aboa_arg_string_or_error(
-      session, s7_cadddr(args), 4, "socket");
+    auto const argsock = aboaue_arg_string_or_error(
+      session, args, 4, "socket");
     if (argsock.index() == 1)
         return std::get<1>(argsock).pointer;
     socket = FName(*FString(ANSI_TO_TCHAR(std::get<0>(argsock))));
@@ -392,25 +361,25 @@ static auto const name_ue_actor_attach_to_skeletal_mesh_component_socket
 static auto            ue_actor_attach_to_skeletal_mesh_component_socket(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argskcomp = aboa_arg_typed_or_error<USkeletalMeshComponent>(
-    session, s7_cadr(args), 2, "component");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argskcomp = aboaue_arg_typed_or_error<USkeletalMeshComponent>(
+    session, args, 2, "component");
   if (argskcomp.index() == 1)
     return std::get<1>(argskcomp).pointer;
   auto const skcomp = std::get<0>(argskcomp);
   if (!skcomp)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   auto const skmesh = skcomp->GetSkeletalMeshAsset();
   if (!skmesh)
     return s7_f(session);
-  auto const argsock = aboa_arg_string_or_error(
-    session, s7_caddr(args), 3, "socket");
+  auto const argsock = aboaue_arg_string_or_error(
+    session, args, 3, "socket");
   if (argsock.index() == 1)
       return std::get<1>(argsock).pointer;
   auto const socket = FName(*FString(ANSI_TO_TCHAR(std::get<0>(argsock))));
@@ -435,14 +404,14 @@ static std::array detachrules {
 static auto const name_ue_actor_detach_from_actor = "ue-actor-detach-from-actor";
 static auto
 ue_actor_detach_from_actor(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argrules = aboa_arg_symbol_index_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argrules = aboaue_arg_symbol_index_or_error(
     session, s7_cadr(args), 2, "rules", detachrules_symbols.data(), detachrules_symbols.size());
   if (argrules.index() == 1)
     return std::get<1>(argrules).pointer;
@@ -456,13 +425,13 @@ static auto const name_ue_actor_get_attach_parent_actor
 static auto            ue_actor_get_attach_parent_actor(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argchar = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argchar = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_c_pointer(session, actor->GetAttachParentActor());
 }
 
@@ -471,13 +440,13 @@ static auto const name_ue_actor_get_attached_actors
 static auto            ue_actor_get_attached_actors(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argchar = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argchar = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   TArray<AActor*> actors;
   actor->GetAttachedActors(actors);
   auto res = s7_nil(session);
@@ -491,13 +460,13 @@ static auto const name_ue_actor_get_audio_components
 static auto            ue_actor_get_audio_components(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   TArray<UAudioComponent*> audios;
   actor->GetComponents(audios);
   auto res = s7_nil(session);
@@ -509,28 +478,28 @@ static auto            ue_actor_get_audio_components(
 static auto const name_ue_actor_get_location = "ue-actor-get-location";
 static auto
 ue_actor_get_location(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return aboa_ue_vector(session, actor->GetActorLocation());
 }
 
 static auto const name_ue_actor_set_location = "ue-actor-set-location";
 static auto
 ue_actor_set_location(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   // TODO: ### FOR NOW ASSUME s7_float_vector RETURNED FROM ue-actor-get-location
-  auto const arglocation = aboa_arg_float_vector_or_error(
+  auto const arglocation = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "location");
   if (arglocation.index() == 1)
     return std::get<1>(arglocation).pointer;
@@ -548,13 +517,13 @@ static auto const name_ue_actor_get_parent_actor
 static auto            ue_actor_get_parent_actor(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argchar = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argchar = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_c_pointer(session, actor->GetParentActor());
 }
 
@@ -563,41 +532,41 @@ static auto const name_ue_actor_get_root
 static auto            ue_actor_get_root(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argchar = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argchar = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const actor = std::get<0>(argchar);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_c_pointer(session, actor->GetRootComponent());
 }
 
 static auto const name_ue_actor_get_scale = "ue-actor-get-scale";
 static auto
 ue_actor_get_scale(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return aboa_ue_vector(session, actor->GetActorScale3D());
 }
 
 static auto const name_ue_actor_set_scale = "ue-actor-set-scale";
 static auto
 ue_actor_set_scale(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   // TODO: ### FOR NOW ASSUME s7_float_vector RETURNED FROM ue-actor-get-scale
-  auto const argscale = aboa_arg_float_vector_or_error(
+  auto const argscale = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "scale");
   if (argscale.index() == 1)
     return std::get<1>(argscale).pointer;
@@ -610,15 +579,15 @@ ue_actor_set_scale(aboa_session session, aboa_pointer args) -> aboa_pointer {
 static auto const name_ue_actor_has_tag = "ue-actor-has-tag";
 static auto
 ue_actor_has_tag(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<ACharacter>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<ACharacter>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argtag = aboa_arg_string_or_error(
-    session, s7_cadr(args), 2, "tag");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argtag = aboaue_arg_string_or_error(
+    session, args, 2, "tag");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   return actor->Tags.Find(std::get<0>(argtag)) == INDEX_NONE
@@ -628,15 +597,15 @@ ue_actor_has_tag(aboa_session session, aboa_pointer args) -> aboa_pointer {
 static auto const name_ue_actor_match_tag = "ue-actor-match-tag";
 static auto
 ue_actor_match_tag(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<ACharacter>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<ACharacter>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argtag = aboa_arg_string_or_error(
-    session, s7_cadr(args), 2, "tag");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argtag = aboaue_arg_string_or_error(
+    session, args, 2, "tag");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   auto const regex = FRegexPattern(std::get<0>(argtag));
@@ -652,27 +621,27 @@ ue_actor_match_tag(aboa_session session, aboa_pointer args) -> aboa_pointer {
 static auto const name_ue_actor_is_hidden = "ue-actor-is-hidden";
 static auto
 ue_actor_is_hidden(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_boolean(session, actor->IsHidden());
 }
 
 static auto const name_ue_actor_set_hidden = "ue-actor-set-hidden";
 static auto
 ue_actor_set_hidden(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argtag = aboa_arg_boolean_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argtag = aboaue_arg_boolean_or_error(
     session, s7_cadr(args), 2, "hidden");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
@@ -685,20 +654,20 @@ static auto const name_ue_actor_is_attached_to
 static auto            ue_actor_is_attached_to(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argother = aboa_arg_typed_or_error<AActor>(
-    session, s7_cadr(args), 2, "other");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argother = aboaue_arg_typed_or_error<AActor>(
+    session, args, 2, "other");
   if (argother.index() == 1)
     return std::get<1>(argother).pointer;
   auto const other = std::get<0>(argother);
   if (!other)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return actor->IsAttachedTo(std::get<0>(argother))
     ? s7_t(session) : s7_f(session);
 }
@@ -706,13 +675,13 @@ static auto            ue_actor_is_attached_to(
 static auto const name_ue_actor_component_get_owner = "ue-actor-component-get-owner";
 static auto
 ue_actor_component_get_owner(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UActorComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argcomp = aboaue_arg_typed_or_error<UActorComponent>(
+    session, args, 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const comp = std::get<0>(argcomp);
   if (!comp)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_c_pointer(session, comp->GetOwner());
 }
 
@@ -721,15 +690,15 @@ static auto const name_ue_actor_component_has_tag
 static auto            ue_actor_component_has_tag(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UActorComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argcomp = aboaue_arg_typed_or_error<UActorComponent>(
+    session, args, 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const comp = std::get<0>(argcomp);
   if (!comp)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argtag = aboa_arg_string_or_error(
-    session, s7_cadr(args), 2, "tag");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argtag = aboaue_arg_string_or_error(
+    session, args, 2, "tag");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
   return comp->ComponentTags.Find(std::get<0>(argtag)) == INDEX_NONE
@@ -741,14 +710,14 @@ static auto const name_ue_audio_component_play
 static auto            ue_audio_component_play(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argaudio = aboa_arg_typed_or_error<UAudioComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argaudio = aboaue_arg_typed_or_error<UAudioComponent>(
+    session, args, 1, "component");
   if (argaudio.index() == 1)
     return std::get<1>(argaudio).pointer;
   auto audio = std::get<0>(argaudio);
   if (!audio)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argstart = aboa_arg_real_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argstart = aboaue_arg_real_or_error(
     session, s7_cadr(args), 2, "start");
   if (argstart.index() == 1)
     return std::get<1>(argstart).pointer;
@@ -761,14 +730,14 @@ static auto const name_ue_audio_component_stop_delayed
 static auto            ue_audio_component_stop_delayed(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argaudio = aboa_arg_typed_or_error<UAudioComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argaudio = aboaue_arg_typed_or_error<UAudioComponent>(
+    session, args, 1, "component");
   if (argaudio.index() == 1)
     return std::get<1>(argaudio).pointer;
   auto audio = std::get<0>(argaudio);
   if (!audio)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argdelay = aboa_arg_real_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argdelay = aboaue_arg_real_or_error(
     session, s7_cadr(args), 2, "delay");
   if (argdelay.index() == 1)
     return std::get<1>(argdelay).pointer;
@@ -779,13 +748,13 @@ static auto            ue_audio_component_stop_delayed(
 static auto const name_ue_character_get_mesh = "ue-character-get-mesh";
 static auto
 ue_character_get_mesh(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argchar = aboa_arg_typed_or_error<ACharacter>(
-    session, s7_car(args), 1, "character");
+  auto const argchar = aboaue_arg_typed_or_error<ACharacter>(
+    session, args, 1, "character");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const character = std::get<0>(argchar);
   if (!character)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_c_pointer(session, character->GetMesh());
 }
 
@@ -875,23 +844,23 @@ static std::array input_events {
 static auto const name_ue_bind_input_action = "ue-bind-input-action";
 static auto
 ue_bind_input_action(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argpawn = aboa_arg_typed_or_error<APawn>(
-    session, s7_car(args), 1, "pawn");
+  auto const argpawn = aboaue_arg_typed_or_error<APawn>(
+    session, args, 1, "pawn");
   if (argpawn.index() == 1)
     return std::get<1>(argpawn).pointer;
   auto const pawn = std::get<0>(argpawn);
   if (!pawn)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argaction = aboa_arg_string_or_error(
-    session, s7_cadr(args), 2, "action");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argaction = aboaue_arg_string_or_error(
+    session, args, 2, "action");
   if (argaction.index() == 1)
     return std::get<1>(argaction).pointer;
-  auto const argevent = aboa_arg_symbol_index_or_error(
+  auto const argevent = aboaue_arg_symbol_index_or_error(
     session, s7_caddr(args), 3, "event", input_symbols.data(), input_symbols.size());
   if (argevent.index() == 1)
     return std::get<1>(argevent).pointer;
   auto const inputevent = input_events[std::get<0>(argevent)];
-  auto const arghandler = aboa_arg_procedure_or_error(
+  auto const arghandler = aboaue_arg_procedure_or_error(
     session, s7_cadddr(args), 4, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
@@ -910,19 +879,19 @@ ue_bind_input_action(aboa_session session, aboa_pointer args) -> aboa_pointer {
 static auto const name_ue_bind_input_touch = "ue-bind-input-touch";
 static auto
 ue_bind_input_touch(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argworld = aboa_arg_typed_or_error<UWorld>(
-    session, s7_car(args), 1, "world");
+  auto const argworld = aboaue_arg_typed_or_error<UWorld>(
+    session, args, 1, "world");
   if (argworld.index() == 1)
     return std::get<1>(argworld).pointer;
   auto const world = std::get<0>(argworld);
   if (!world)
-    return s7_f(session); // !!! aboa_arg already checks for null
-  auto const argevent = aboa_arg_symbol_index_or_error(
+    return s7_f(session); // !!! aboaue_arg already checks for null
+  auto const argevent = aboaue_arg_symbol_index_or_error(
     session, s7_cadr(args), 2, "event", input_symbols.data(), input_symbols.size());
   if (argevent.index() == 1)
     return std::get<1>(argevent).pointer;
   auto const inputevent = input_events[std::get<0>(argevent)];
-  auto const arghandler = aboa_arg_procedure_or_error(
+  auto const arghandler = aboaue_arg_procedure_or_error(
     session, s7_caddr(args), 3, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
@@ -942,8 +911,8 @@ static auto const name_ue_find_uclass_by_name
 static auto            ue_find_uclass_by_name(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argname = aboa_arg_string_or_error(
-    session, s7_car(args), 1, "name");
+  auto const argname = aboaue_arg_string_or_error(
+    session, args, 1, "name");
   if (argname.index() == 1)
     return std::get<1>(argname).pointer;
   return s7_make_c_pointer(session,
@@ -970,7 +939,7 @@ ue_apply_procedure_on_world(
 static auto const name_ue_hook_on_world_added = "ue-hook-on-world-added";
 static auto
 ue_hook_on_world_added(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const arghandler = aboa_arg_procedure_or_error(
+  auto const arghandler = aboaue_arg_procedure_or_error(
     session, s7_car(args), 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
@@ -1004,7 +973,7 @@ static auto const name_ue_hook_on_game_viewport_subsystem_widget_added
 static auto            ue_hook_on_game_viewport_subsystem_widget_added(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const arghandler = aboa_arg_procedure_or_error(
+  auto const arghandler = aboaue_arg_procedure_or_error(
     session, s7_car(args), 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
@@ -1024,7 +993,7 @@ static auto            ue_hook_on_game_viewport_subsystem_widget_added(
 static auto const name_ue_hook_on_world_begin_play = "ue-hook-on-world-begin-play";
 static auto
 ue_hook_on_world_begin_play(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const arghandler = aboa_arg_procedure_or_error(
+  auto const arghandler = aboaue_arg_procedure_or_error(
     session, s7_car(args), 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
@@ -1069,21 +1038,21 @@ static auto
 ue_material_instance_dynamic_set_scalar_parameter_value(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const arginst = aboa_arg_typed_mut_or_error<UMaterialInstanceDynamic>(
+  auto const arginst = aboaue_arg_typed_mut_or_error<UMaterialInstanceDynamic>(
     session, s7_car(args), 1, "instance");
   if (arginst.index() == 1)
     return std::get<1>(arginst).pointer;
-  auto const argname = aboa_arg_string_or_error(
-    session, s7_cadr(args), 2, "name");
+  auto const argname = aboaue_arg_string_or_error(
+    session, args, 2, "name");
   if (argname.index() == 1)
     return std::get<1>(argname).pointer;
-  auto const argvalue = aboa_arg_real_or_error(
+  auto const argvalue = aboaue_arg_real_or_error(
     session, s7_caddr(args), 3, "value");
   if (argvalue.index() == 1)
     return std::get<1>(argvalue).pointer;
   auto const instance = std::get<0>(arginst);
   if (!instance)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   instance->SetScalarParameterValue(
     std::get<0>(argname),
     std::get<0>(argvalue));
@@ -1098,13 +1067,13 @@ static auto            ue_player_controller_possess(
   auto const world = CurrentPlayWorld();
   if (!world)
     return s7_f(session);
-  auto const argindex = aboa_arg_integer_or_error(
+  auto const argindex = aboaue_arg_integer_or_error(
     session, s7_car(args), 1, "index");
-  if (argindex.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
+  if (argindex.index() == 1) // !!! aboaue_arg_typed_or_error already checks for null
     return std::get<1>(argindex).pointer;
-  auto const argpawn = aboa_arg_typed_or_error<APawn>(
-    session, s7_cadr(args), 2, "pawn");
-  if (argpawn.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
+  auto const argpawn = aboaue_arg_typed_or_error<APawn>(
+    session, args, 2, "pawn");
+  if (argpawn.index() == 1) // !!! aboaue_arg_typed_or_error already checks for null
     return std::get<1>(argpawn).pointer;
   auto const pawn = std::get<0>(argpawn);
   auto playcont = UGameplayStatics::GetPlayerController(
@@ -1120,12 +1089,12 @@ static auto const name_ue_primitive_component_add_force
 static auto            ue_primitive_component_add_force(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
-    session, s7_car(args), 1, "component");
-  if (argcomp.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
+  auto const argcomp = aboaue_arg_typed_or_error<UPrimitiveComponent>(
+    session, args, 1, "component");
+  if (argcomp.index() == 1) // !!! aboaue_arg_typed_or_error already checks for null
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
-  auto const argimp = aboa_arg_float_vector_or_error(
+  auto const argimp = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "force");
   if (argimp.index() == 1)
     return std::get<1>(argimp).pointer;
@@ -1140,12 +1109,12 @@ static auto const name_ue_primitive_component_add_impulse
 static auto            ue_primitive_component_add_impulse(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
-    session, s7_car(args), 1, "component");
-  if (argcomp.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
+  auto const argcomp = aboaue_arg_typed_or_error<UPrimitiveComponent>(
+    session, args, 1, "component");
+  if (argcomp.index() == 1) // !!! aboaue_arg_typed_or_error already checks for null
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
-  auto const argimp = aboa_arg_float_vector_or_error(
+  auto const argimp = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "impulse");
   if (argimp.index() == 1)
     return std::get<1>(argimp).pointer;
@@ -1161,18 +1130,18 @@ static auto
 ue_primitive_component_get_material(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argcomp = aboaue_arg_typed_or_error<UPrimitiveComponent>(
+    session, args, 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
-  auto const argindex = aboa_arg_integer_or_error(
+  auto const argindex = aboaue_arg_integer_or_error(
     session, s7_cadr(args), 2, "index");
   if (argindex.index() == 1)
     return std::get<1>(argindex).pointer;
   auto const component = std::get<0>(argcomp);
   return component
     ? s7_make_c_pointer(session, component->GetMaterial(std::get<0>(argindex)))
-    : s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    : s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
 }
 
 static auto const name_ue_primitive_component_set_material
@@ -1181,19 +1150,19 @@ static auto
 ue_primitive_component_set_material(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argcomp = aboaue_arg_typed_or_error<UPrimitiveComponent>(
+    session, args, 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
   if (!component)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argindex = aboa_arg_integer_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argindex = aboaue_arg_integer_or_error(
     session, s7_cadr(args), 2, "index");
   if (argindex.index() == 1)
     return std::get<1>(argindex).pointer;
-  auto const argmat = aboa_arg_typed_or_error<UMaterialInterface>(
-    session, s7_caddr(args), 3, "material");
+  auto const argmat = aboaue_arg_typed_or_error<UMaterialInterface>(
+    session, args, 3, "material");
   if (argmat.index() == 1)
     return std::get<1>(argmat).pointer;
   auto const material = std::get<0>(argmat);
@@ -1207,12 +1176,12 @@ static auto const name_ue_primitive_component_set_physics_angular_velocity_in_ra
 static auto            ue_primitive_component_set_physics_angular_velocity_in_radians(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
-    session, s7_car(args), 1, "component");
-  if (argcomp.index() == 1) // !!! aboa_arg_typed_or_error already checks for null
+  auto const argcomp = aboaue_arg_typed_or_error<UPrimitiveComponent>(
+    session, args, 1, "component");
+  if (argcomp.index() == 1) // !!! aboaue_arg_typed_or_error already checks for null
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
-  auto const argimp = aboa_arg_float_vector_or_error(
+  auto const argimp = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "radians");
   if (argimp.index() == 1)
     return std::get<1>(argimp).pointer;
@@ -1227,14 +1196,14 @@ static auto const name_ue_primitive_component_set_simulate_physics
 static auto            ue_primitive_component_set_simulate_physics(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argcomp = aboa_arg_typed_or_error<UPrimitiveComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argcomp = aboaue_arg_typed_or_error<UPrimitiveComponent>(
+    session, args, 1, "component");
   if (argcomp.index() == 1)
     return std::get<1>(argcomp).pointer;
   auto const component = std::get<0>(argcomp);
   if (!component)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argsim = aboa_arg_boolean_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argsim = aboaue_arg_boolean_or_error(
     session, s7_cadr(args), 2, "simulate");
   if (argsim.index() == 1)
     return std::get<1>(argsim).pointer;
@@ -1246,13 +1215,13 @@ static auto            ue_primitive_component_set_simulate_physics(
 static auto const name_ue_print_string = "ue-print-string";
 static auto
 ue_print_string(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argworld = aboa_arg_typed_or_error<UWorld>(
-    session, s7_car(args), 1, "world");
+  auto const argworld = aboaue_arg_typed_or_error<UWorld>(
+    session, args, 1, "world");
   if (argworld.index() == 1)
     return std::get<1>(argworld).pointer;
   auto const world = std::get<0>(argworld);
-  auto const argstring = aboa_arg_string_or_error(
-    session, s7_cadr(args), 2, "string");
+  auto const argstring = aboaue_arg_string_or_error(
+    session, args, 2, "string");
   if (argstring.index() == 1)
     return std::get<1>(argstring).pointer;
   PrintStringToScreen(
@@ -1264,8 +1233,8 @@ ue_print_string(aboa_session session, aboa_pointer args) -> aboa_pointer {
 static auto const name_ue_print_string_primary = "ue-print-string-primary";
 static auto
 ue_print_string_primary(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argstring = aboa_arg_string_or_error(
-    session, s7_car(args), 1, "string");
+  auto const argstring = aboaue_arg_string_or_error(
+    session, args, 1, "string");
   if (argstring.index() == 1)
     return std::get<1>(argstring).pointer;
   PrintStringToScreen(
@@ -1277,13 +1246,13 @@ static auto const name_ue_scene_component_find_skeletal_mesh
   = "ue-scene-component-find-skeletal-mesh";
 static auto
 ue_scene_component_find_skeletal_mesh(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argchar = aboa_arg_typed_or_error<USceneComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argchar = aboaue_arg_typed_or_error<USceneComponent>(
+    session, args, 1, "component");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const component = std::get<0>(argchar);
   if (!component)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   TArray<USceneComponent*> children;
   component->GetChildrenComponents(true /* bIncludeAllDescendents */, children);
   for (auto const child : children) {
@@ -1298,14 +1267,14 @@ static auto const name_ue_scene_component_set_visibility
   = "ue-scene-component-set-visibility";
 static auto
 ue_scene_component_set_visibility(aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const argchar = aboa_arg_typed_or_error<USceneComponent>(
-    session, s7_car(args), 1, "component");
+  auto const argchar = aboaue_arg_typed_or_error<USceneComponent>(
+    session, args, 1, "component");
   if (argchar.index() == 1)
     return std::get<1>(argchar).pointer;
   auto const component = std::get<0>(argchar);
   if (!component)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argtag = aboa_arg_boolean_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argtag = aboaue_arg_boolean_or_error(
     session, s7_cadr(args), 2, "visible");
   if (argtag.index() == 1)
     return std::get<1>(argtag).pointer;
@@ -1317,27 +1286,27 @@ static auto const name_ue_uobject_get_class_name
                     = "ue-uobject-get-class-name";
 static auto            ue_uobject_get_class_name(
   aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const arguobj = aboa_arg_typed_or_error<UObject>(
-    session, s7_car(args), 1, "uobject");
+  auto const arguobj = aboaue_arg_typed_or_error<UObject>(
+    session, args, 1, "uobject");
   if (arguobj.index() == 1)
     return std::get<1>(arguobj).pointer;
   auto const uobject = std::get<0>(arguobj);
   return uobject
     ? s7_make_string(session, TCHAR_TO_ANSI(*uobject->GetClass()->GetName()))
-    : s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    : s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
 }
 
 static auto const name_ue_uobject_get_display_name
                     = "ue-uobject-get-display-name";
 static auto            ue_uobject_get_display_name(
   aboa_session session, aboa_pointer args) -> aboa_pointer {
-  auto const arguobject = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "uobject");
+  auto const arguobject = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "uobject");
   if (arguobject.index() == 1)
     return std::get<1>(arguobject).pointer;
   auto const uobject = std::get<0>(arguobject);
   if (!uobject)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_string(session, TCHAR_TO_ANSI(
     *UKismetSystemLibrary::GetDisplayName(uobject)));
 }
@@ -1347,7 +1316,7 @@ static auto const name_ue_vector_angles_euler
 static auto            ue_vector_angles_euler(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argvec = aboa_arg_float_vector_or_error(
+  auto const argvec = aboaue_arg_float_vector_or_error(
     session, s7_car(args), 1, "vector");
   if (argvec.index() == 1)
     return std::get<1>(argvec).pointer;
@@ -1361,12 +1330,12 @@ static auto const name_ue_vector_rotate_euler
 static auto            ue_vector_rotate_euler(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argvec = aboa_arg_float_vector_or_error(
+  auto const argvec = aboaue_arg_float_vector_or_error(
     session, s7_car(args), 1, "vector");
   if (argvec.index() == 1)
     return std::get<1>(argvec).pointer;
   auto const vector = std::get<0>(argvec).pointer;
-  auto const argang = aboa_arg_float_vector_or_error(
+  auto const argang = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "angles");
   if (argang.index() == 1)
     return std::get<1>(argang).pointer;
@@ -1383,14 +1352,14 @@ static auto
 ue_world_current_destroy_actor(aboa_session session, aboa_pointer args) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argactor = aboa_arg_typed_or_error<AActor>(
-    session, s7_car(args), 1, "actor");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argactor = aboaue_arg_typed_or_error<AActor>(
+    session, args, 1, "actor");
   if (argactor.index() == 1)
     return std::get<1>(argactor).pointer;
   auto const actor = std::get<0>(argactor);
   if (!actor)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return const_cast<UWorld*>(world)->DestroyActor(
       const_cast<AActor*>(actor))
     ? s7_t(session) : s7_f(session);
@@ -1403,7 +1372,7 @@ static auto            ue_world_current_get_game_viewport(
 ) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
   return s7_make_c_pointer(session, world->GetGameViewport());
 }
 
@@ -1414,19 +1383,19 @@ static auto            ue_world_current_spawn_actor(
 ) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argclass = aboa_arg_typed_or_error<UClass>(
-    session, s7_car(args), 1, "class");
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argclass = aboaue_arg_typed_or_error<UClass>(
+    session, args, 1, "class");
   if (argclass.index() == 1)
     return std::get<1>(argclass).pointer;
   auto const uclass = std::get<0>(argclass);
   if (!uclass)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argloc = aboa_arg_float_vector_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argloc = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "location");
   if (argloc.index() == 1)
     return std::get<1>(argloc).pointer;
-  auto const argrot = aboa_arg_float_vector_or_error(
+  auto const argrot = aboaue_arg_float_vector_or_error(
     session, s7_caddr(args), 3, "rotation");
   if (argrot.index() == 1)
     return std::get<1>(argrot).pointer;
@@ -1446,17 +1415,17 @@ static auto const name_ue_world_ray_hit
 static auto            ue_world_ray_hit(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const arguobj = aboa_arg_typed_or_error<UObject>(
-    session, s7_car(args), 1, "uobject");
+  auto const arguobj = aboaue_arg_typed_or_error<UObject>(
+    session, args, 1, "uobject");
   if (arguobj.index() == 1)
     return std::get<1>(arguobj).pointer;
   auto const uobject = std::get<0>(arguobj);
-  auto const argstart = aboa_arg_float_vector_or_error(
+  auto const argstart = aboaue_arg_float_vector_or_error(
     session, s7_cadr(args), 2, "start");
   if (argstart.index() == 1)
     return std::get<1>(argstart).pointer;
   auto const start = std::get<0>(argstart).pointer;
-  auto const argend = aboa_arg_float_vector_or_error(
+  auto const argend = aboaue_arg_float_vector_or_error(
     session, s7_caddr(args), 3, "end");
   if (argend.index() == 1)
     return std::get<1>(argend).pointer;
@@ -1484,21 +1453,21 @@ static auto const name_umg_image_set_brush_from_texture
 static auto            umg_image_set_brush_from_texture(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argimage = aboa_arg_typed_mut_or_error<UImage>(
+  auto const argimage = aboaue_arg_typed_mut_or_error<UImage>(
     session, s7_car(args), 1, "image");
   if (argimage.index() == 1)
     return std::get<1>(argimage).pointer;
   auto const image = std::get<0>(argimage);
   if (!image)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argtexture = aboa_arg_typed_mut_or_error<UTexture2D>(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argtexture = aboaue_arg_typed_mut_or_error<UTexture2D>(
     session, s7_cadr(args), 2, "texture");
   if (argtexture.index() == 1)
     return std::get<1>(argtexture).pointer;
   auto const texture = std::get<0>(argtexture);
   if (!texture)
-    return s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
-  auto const argmatch = aboa_arg_boolean_or_error(
+    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+  auto const argmatch = aboaue_arg_boolean_or_error(
     session, s7_caddr(args), 3, "match");
   if (argmatch.index() == 1)
     return std::get<1>(argmatch).pointer;
@@ -1511,14 +1480,14 @@ static auto const name_umg_panel_widget_get_child_at
 static auto            umg_panel_widget_get_child_at(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argpanel = aboa_arg_typed_or_error<UPanelWidget>(
-    session, s7_car(args), 1, "panel");
+  auto const argpanel = aboaue_arg_typed_or_error<UPanelWidget>(
+    session, args, 1, "panel");
   if (argpanel.index() == 1)
     return std::get<1>(argpanel).pointer;
   auto const panel = std::get<0>(argpanel);
   if (!panel || !panel->CanHaveMultipleChildren())
     return s7_f(session); // ### TODO: INDICATE ERROR
-  auto const argindex = aboa_arg_integer_or_error(
+  auto const argindex = aboaue_arg_integer_or_error(
     session, s7_cadr(args), 2, "index");
   if (argindex.index() == 1)
     return std::get<1>(argindex).pointer;
@@ -1533,14 +1502,14 @@ static auto const name_umg_user_widget_get_root_widget
 static auto            umg_user_widget_get_root_widget(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const argwid = aboa_arg_typed_or_error<UUserWidget>(
-    session, s7_car(args), 1, "widget");
+  auto const argwid = aboaue_arg_typed_or_error<UUserWidget>(
+    session, args, 1, "widget");
   if (argwid.index() == 1)
     return std::get<1>(argwid).pointer;
   auto const widget = std::get<0>(argwid);
   return widget
     ? s7_make_c_pointer(session, widget->GetRootWidget())
-    : s7_f(session); // !!! aboa_arg_typed_or_error already checks for null
+    : s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
 }
 
 static auto function_help_string(
@@ -2138,3 +2107,83 @@ auto vectorArrayFromAboaUeDataDict(
   }
   return TArray<FVector>();
 }
+
+// NEW API FOR CLIENTS TO DEFINE A PROC/FUNC
+
+auto aboaue_define_procedure(
+  AboaUeMutant const &  mutant,
+  aboaue_procedure      proc,
+  const char * const    name,
+  const char * const    doc,
+  int                   argsreq,
+  int                   argsopt,
+  bool                  argsrest
+) -> aboa_pointer {
+  return s7_define_function(
+    mutant.session, name, proc, argsreq, argsopt, argsrest,
+    function_help_string(name, doc).c_str());
+}
+
+auto aboaue_arg_list_or_error(
+  aboa_session const session,
+  aboa_pointer const args,
+  int          const index,
+  char const * const name
+) -> std::variant<aboa_pointer,aboa_pointer_error> {
+  auto argv = aboaue_arg(session, args, index, name);
+  if (argv.index() == 1)
+    return std::get<1>(argv);
+  auto arg = std::get<0>(argv);
+  if (s7_is_list(session, arg))
+    return arg;
+  else
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a list")});
+}
+
+auto aboaue_arg_string_or_error(
+  aboa_session const session,
+  aboa_pointer const args,
+  int          const index,
+  char const * const name
+) -> std::variant<char const *,aboa_pointer_error> {
+  auto argv = aboaue_arg(session, args, index, name);
+  if (argv.index() == 1)
+    return std::get<1>(argv);
+  auto arg = std::get<0>(argv);
+  if (s7_is_string(arg))
+    return s7_string(arg);
+  else
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a string")});
+}
+
+template <class T>
+auto
+aboaue_arg_typed_or_error(
+  aboa_session const session,
+  aboa_pointer const args,
+  int          const index,
+  char const * const name
+) -> std::variant<T const *,aboa_pointer_error> {
+  auto argv = aboaue_arg(session, args, index, name);
+  if (argv.index() == 1)
+    return std::get<1>(argv);
+  auto arg = std::get<0>(argv);
+  auto const argcptr = aboaue_arg_c_pointer_or_error(session, arg, index, name);
+  if (argcptr.index() == 1)
+    return std::get<1>(argcptr);
+  auto const typed = const_cast<T const *>(
+    reinterpret_cast<T*>(s7_c_pointer(std::get<0>(argcptr).pointer))); // TODO: ### YIKES!
+  if (!typed)
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "no arg")});
+  else
+    return typed;
+}
+
+auto aboaue_result_false( aboa_session session)
+  -> aboa_pointer {       return s7_f(session); }
+
+auto aboaue_result_true(  aboa_session session)
+  -> aboa_pointer {       return s7_t(session); }

@@ -17,6 +17,7 @@ typedef void * AboaUeDataAny;
 #endif
 
 #include <map>
+#include <variant>
 
 // !!! s7 types exposed, without definition, for now
 struct  s7_cell;
@@ -56,8 +57,8 @@ struct AboaUeState {
 };
 
 struct AboaUeMutant {
-  AboaUeState  const state;
-  aboa_session const session;
+  AboaUeState   const state;
+  aboa_session  const session;
 };
 
 auto bootAboaUe() -> AboaUeMutant;
@@ -139,3 +140,48 @@ runCachedAboaUeCodeAtPath(
   bool                    forceReload = false
 ) -> AboaUeDataDict;
   // ^ caches and auto-loads observed file changes
+
+// NEW API FOR CLIENTS TO DEFINE A PROC/FUNC
+
+struct  aboa_pointer_error { aboa_pointer const pointer; };
+struct  aboa_pointer_valid { aboa_pointer const pointer; };
+typedef aboa_pointer (*aboaue_procedure)(aboa_session, aboa_pointer args);
+
+auto ABOAUEM_API
+aboaue_define_procedure(
+  AboaUeMutant  const & mutant,
+  aboaue_procedure      proc,
+  const char *  const   name,
+  const char *  const   doc,
+  int                   argsreq,
+  int                   argsopt,
+  bool                  argsrest
+) -> aboa_pointer;
+
+auto ABOAUEM_API
+aboaue_arg_list_or_error(
+  aboa_session  const session,
+  aboa_pointer  const args,
+  int           const index,
+  char const *  const name
+) -> std::variant<aboa_pointer,aboa_pointer_error>;
+
+auto ABOAUEM_API
+aboaue_arg_string_or_error(
+  aboa_session  const session,
+  aboa_pointer  const args,
+  int           const index,
+  char const *  const name
+) -> std::variant<char const *,aboa_pointer_error>;
+
+template <class T>
+auto ABOAUEM_API
+aboaue_arg_typed_or_error(
+  aboa_session  const session,
+  aboa_pointer  const args,
+  int           const index,
+  char const *  const name
+) -> std::variant<T const *,aboa_pointer_error>;
+
+auto ABOAUEM_API aboaue_result_false( aboa_session) -> aboa_pointer;
+auto ABOAUEM_API aboaue_result_true(  aboa_session) -> aboa_pointer;
