@@ -2124,6 +2124,23 @@ auto aboaue_define_procedure(
     function_help_string(name, doc).c_str());
 }
 
+auto aboaue_arg_hash_table_or_error(
+  aboa_session const session,
+  aboa_pointer const args,
+  int          const index,
+  char const * const name
+) -> std::variant<aboa_pointer,aboa_pointer_error> {
+  auto argv = aboaue_arg(session, args, index, name);
+  if (argv.index() == 1)
+    return std::get<1>(argv);
+  auto arg = std::get<0>(argv);
+  if (s7_is_hash_table(arg))
+    return arg;
+  else
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a hash table")});
+}
+
 auto aboaue_arg_list_or_error(
   aboa_session const session,
   aboa_pointer const args,
@@ -2180,6 +2197,23 @@ aboaue_arg_typed_or_error(
       session, name, index, arg, "no arg")});
   else
     return typed;
+}
+
+auto aboaue_string_map_from_hash_table(
+  aboa_session const session,
+  aboa_pointer const ht
+) -> TMap<FString,FString> {
+  TMap<FString,FString> result;
+  auto iter = s7_make_iterator(session, ht);
+  for (int i = 0; i < 999999; i++) { // !!! prevent endless loop
+    auto pair = s7_iterate(session, iter);
+    // !!! ^ note that s7_iterate must be called before ...is_at_end is set
+    if (s7_iterator_is_at_end(session, iter))
+      break;
+    result.Add(s7_symbol_name(s7_car(pair)),
+               s7_string(     s7_cdr(pair)));
+  }
+  return result;
 }
 
 auto aboaue_result_false( aboa_session session)

@@ -159,6 +159,14 @@ aboaue_define_procedure(
 ) -> aboa_pointer;
 
 auto ABOAUEM_API
+aboaue_arg_hash_table_or_error(
+  aboa_session  const session,
+  aboa_pointer  const args,
+  int           const index,
+  char const *  const name
+) -> std::variant<aboa_pointer,aboa_pointer_error>;
+
+auto ABOAUEM_API
 aboaue_arg_list_or_error(
   aboa_session  const session,
   aboa_pointer  const args,
@@ -182,6 +190,12 @@ aboaue_arg_typed_or_error(
   int           const index,
   char const *  const name
 ) -> std::variant<T const *,aboa_pointer_error>;
+
+auto ABOAUEM_API
+aboaue_string_map_from_hash_table(
+  aboa_session  const session,
+  aboa_pointer  const args
+) -> TMap<FString,FString>;
 
 auto ABOAUEM_API aboaue_result_false( aboa_session) -> aboa_pointer;
 auto ABOAUEM_API aboaue_result_true(  aboa_session) -> aboa_pointer;
