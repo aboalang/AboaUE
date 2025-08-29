@@ -19,7 +19,7 @@
     {
       "Name": "AboaUem",
       "Type": "Runtime",
-      "LoadingPhase": "PostEngineInit"
+      "LoadingPhase": "EarliestPossible"
     }
   ]
 }
