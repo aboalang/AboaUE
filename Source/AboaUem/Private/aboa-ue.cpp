@@ -2223,6 +2223,34 @@ auto aboaue_string_map_from_hash_table(
   return result;
 }
 
+auto ABOAUEM_API aboaue_list_empty(
+  aboa_session
+) -> aboa_pointer {
+  return s7_nil(session);
+}
+
+auto ABOAUEM_API aboaue_list_prepend(
+  aboa_session session,
+  aboa_pointer list,
+  aboa_pointer value
+) -> aboa_pointer {
+  return s7_cons(session, value, list);
+}
+
+auto ABOAUEM_API aboaue_string_from_chars(
+  aboa_session    session,
+  const char *    chars
+) -> aboa_pointer {
+  return s7_make_string(session, *chars);
+}
+
+auto ABOAUEM_API aboaue_pointer_from_uobject(
+  aboa_session    session,
+  const UObject&  uobject
+) -> aboa_pointer {
+  return s7_make_c_pointer(session, &uobject);
+}
+
 auto aboaue_result_false( aboa_session session)
   -> aboa_pointer {       return s7_f(session); }
 

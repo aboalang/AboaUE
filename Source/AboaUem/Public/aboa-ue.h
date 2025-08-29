@@ -205,5 +205,17 @@ aboaue_string_map_from_hash_table(
   aboa_pointer  const args
 ) -> TMap<FString,FString>;
 
+auto ABOAUEM_API aboaue_list_empty(
+  aboa_session) -> aboa_pointer;
+
+auto ABOAUEM_API aboaue_list_prepend(
+  aboa_session, aboa_pointer list, aboa_pointer value) -> aboa_pointer;
+
+auto ABOAUEM_API aboaue_string_from_chars(
+  aboa_session, const char *) -> aboa_pointer;
+
+auto ABOAUEM_API aboaue_pointer_from_uobject(
+  aboa_session, const UObject&) -> aboa_pointer;
+
 auto ABOAUEM_API aboaue_result_false( aboa_session) -> aboa_pointer;
 auto ABOAUEM_API aboaue_result_true(  aboa_session) -> aboa_pointer;
