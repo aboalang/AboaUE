@@ -122,10 +122,14 @@ aboaue_arg(
 ) -> std::variant<aboa_pointer,aboa_pointer_error> {
   if (s7_is_list(session, args)) {
     switch (index) {
-      case 1 : return s7_car(   args);
-      case 2 : return s7_cadr(  args);
-      case 3 : return s7_caddr( args);
-      case 4 : return s7_cadddr(args);
+      case 1 : return s7_car(             args);
+      case 2 : return s7_cadr(            args);
+      case 3 : return s7_caddr(           args);
+      case 4 : return s7_cadddr(          args);
+      case 5 : return s7_car(   s7_cddddr(args));
+      case 6 : return s7_cadr(  s7_cddddr(args));
+      case 7 : return s7_caddr( s7_cddddr(args));
+      case 8 : return s7_cadddr(s7_cddddr(args));
     }
     return aboa_pointer_error({s7_wrong_number_of_args_error(
             session, name, args)});
