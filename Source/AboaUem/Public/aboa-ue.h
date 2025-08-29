@@ -149,14 +149,21 @@ typedef aboa_pointer (*aboaue_procedure)(aboa_session, aboa_pointer args);
 
 auto ABOAUEM_API
 aboaue_define_procedure(
-  AboaUeMutant  const & mutant,
-  aboaue_procedure      proc,
-  const char *  const   name,
-  const char *  const   doc,
-  int                   argsreq,
-  int                   argsopt,
-  bool                  argsrest
+  aboa_session  const session,
+  aboaue_procedure    proc,
+  const char *  const name,
+  const char *  const doc,
+  int                 argsreq,
+  int                 argsopt,
+  bool                argsrest
 ) -> aboa_pointer;
+
+auto ABOAUEM_API
+aboaue_apply_procedure(
+  aboa_session  const session,
+  aboa_pointer  const proc,
+  aboa_pointer  const args
+) -> void;
 
 auto ABOAUEM_API
 aboaue_arg_hash_table_or_error(

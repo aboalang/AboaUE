@@ -911,21 +911,6 @@ static auto            ue_find_uclass_by_name(
 }
 
 #if 0
-static auto
-ue_apply_procedure_on_world(
-  aboa_session const session,
-  aboa_pointer  const proc,
-  UWorld & mutWorld
-) -> void {
-#if ABOA_TRACING
-  UE_LOG(LogAboaUE, Display,
-    TEXT("TRACE C++ ue_apply_procedure_on_world \"%s\""),
-    *mutWorld.OriginalWorldName.ToString());
-#endif
-  s7_apply_function(session, proc,
-    s7_cons(session, s7_make_c_pointer(session, &mutWorld), s7_nil(session)));
-}
-
 static auto const name_ue_hook_on_world_added = "ue-hook-on-world-added";
 static auto
 ue_hook_on_world_added(aboa_session session, aboa_pointer args) -> aboa_pointer {
@@ -2101,17 +2086,25 @@ auto vectorArrayFromAboaUeDataDict(
 // NEW API FOR CLIENTS TO DEFINE A PROC/FUNC
 
 auto aboaue_define_procedure(
-  AboaUeMutant const &  mutant,
-  aboaue_procedure      proc,
-  const char * const    name,
-  const char * const    doc,
-  int                   argsreq,
-  int                   argsopt,
-  bool                  argsrest
+  aboa_session const session,
+  aboaue_procedure   proc,
+  const char * const name,
+  const char * const doc,
+  int                argsreq,
+  int                argsopt,
+  bool               argsrest
 ) -> aboa_pointer {
   return s7_define_function(
-    mutant.session, name, proc, argsreq, argsopt, argsrest,
+    session, name, proc, argsreq, argsopt, argsrest,
     function_help_string(name, doc).c_str());
+}
+
+auto aboaue_apply_procedure(
+  aboa_session const session,
+  aboa_pointer const proc,
+  aboa_pointer const args
+) -> void {
+  s7_apply_function(session, proc, args);
 }
 
 auto aboaue_arg_hash_table_or_error(
@@ -2224,7 +2217,7 @@ auto aboaue_string_map_from_hash_table(
 }
 
 auto ABOAUEM_API aboaue_list_empty(
-  aboa_session
+  aboa_session session
 ) -> aboa_pointer {
   return s7_nil(session);
 }
@@ -2238,21 +2231,21 @@ auto ABOAUEM_API aboaue_list_prepend(
 }
 
 auto ABOAUEM_API aboaue_string_from_chars(
-  aboa_session    session,
-  const char *    chars
+  aboa_session session,
+  const char * chars
 ) -> aboa_pointer {
-  return s7_make_string(session, *chars);
+  return s7_make_string(session, chars);
 }
 
 auto ABOAUEM_API aboaue_pointer_from_uobject(
-  aboa_session    session,
-  const UObject&  uobject
+  aboa_session   session,
+  const UObject& uobject
 ) -> aboa_pointer {
-  return s7_make_c_pointer(session, &uobject);
+  return s7_make_c_pointer(session, const_cast<UObject*>(&uobject));
 }
 
 auto aboaue_result_false( aboa_session session)
-  -> aboa_pointer {       return s7_f(session); }
+  -> aboa_pointer { return s7_f(session); }
 
 auto aboaue_result_true(  aboa_session session)
-  -> aboa_pointer {       return s7_t(session); }
+  -> aboa_pointer { return s7_t(session); }
