@@ -139,20 +139,6 @@ aboaue_arg(
 }
 
 static auto
-aboaue_arg_procedure_or_error(
-  aboa_session const session,
-  aboa_pointer const arg,
-  int          const index,
-  char const * const name
-) -> std::variant<aboa_pointer_valid,aboa_pointer_error> {
-  if (s7_is_procedure(arg))
-    return aboa_pointer_valid({arg});
-  else
-    return aboa_pointer_error({s7_wrong_type_arg_error(
-      session, name, index, arg, "a procedure")});
-}
-
-static auto
 aboaue_arg_symbol_or_error(
   aboa_session const session,
   aboa_pointer const arg,
@@ -865,7 +851,7 @@ ue_bind_input_action(aboa_session session, aboa_pointer args) -> aboa_pointer {
     return std::get<1>(argevent).pointer;
   auto const inputevent = input_events[std::get<0>(argevent)];
   auto const arghandler = aboaue_arg_procedure_or_error(
-    session, s7_cadddr(args), 4, "handler");
+    session, args, 4, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
@@ -896,7 +882,7 @@ ue_bind_input_touch(aboa_session session, aboa_pointer args) -> aboa_pointer {
     return std::get<1>(argevent).pointer;
   auto const inputevent = input_events[std::get<0>(argevent)];
   auto const arghandler = aboaue_arg_procedure_or_error(
-    session, s7_caddr(args), 3, "handler");
+    session, args, 3, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
@@ -944,7 +930,7 @@ static auto const name_ue_hook_on_world_added = "ue-hook-on-world-added";
 static auto
 ue_hook_on_world_added(aboa_session session, aboa_pointer args) -> aboa_pointer {
   auto const arghandler = aboaue_arg_procedure_or_error(
-    session, s7_car(args), 1, "handler");
+    session, args, 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
@@ -978,7 +964,7 @@ static auto            ue_hook_on_game_viewport_subsystem_widget_added(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
   auto const arghandler = aboaue_arg_procedure_or_error(
-    session, s7_car(args), 1, "handler");
+    session, args, 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
@@ -998,7 +984,7 @@ static auto const name_ue_hook_on_world_begin_play = "ue-hook-on-world-begin-pla
 static auto
 ue_hook_on_world_begin_play(aboa_session session, aboa_pointer args) -> aboa_pointer {
   auto const arghandler = aboaue_arg_procedure_or_error(
-    session, s7_car(args), 1, "handler");
+    session, args, 1, "handler");
   if (arghandler.index() == 1)
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
@@ -2160,6 +2146,23 @@ auto aboaue_arg_list_or_error(
   else
     return aboa_pointer_error({s7_wrong_type_arg_error(
       session, name, index, arg, "a list")});
+}
+
+auto aboaue_arg_procedure_or_error(
+  aboa_session const session,
+  aboa_pointer const args,
+  int          const index,
+  char const * const name
+) -> std::variant<aboa_pointer_valid,aboa_pointer_error> {
+  auto argv = aboaue_arg(session, args, index, name);
+  if (argv.index() == 1)
+    return std::get<1>(argv);
+  auto arg = std::get<0>(argv);
+  if (s7_is_procedure(arg))
+    return aboa_pointer_valid({arg});
+  else
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a procedure")});
 }
 
 auto aboaue_arg_string_or_error(

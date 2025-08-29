@@ -175,6 +175,14 @@ aboaue_arg_list_or_error(
 ) -> std::variant<aboa_pointer,aboa_pointer_error>;
 
 auto ABOAUEM_API
+aboaue_arg_procedure_or_error(
+  aboa_session  const session,
+  aboa_pointer  const args,
+  int           const index,
+  char const *  const name
+) -> std::variant<aboa_pointer_valid,aboa_pointer_error>;
+
+auto ABOAUEM_API
 aboaue_arg_string_or_error(
   aboa_session  const session,
   aboa_pointer  const args,
