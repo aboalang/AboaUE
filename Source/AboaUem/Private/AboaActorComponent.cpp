@@ -38,7 +38,7 @@ void UAboaActorComponent::InitializeComponent() {
   Super::InitializeComponent();
   auto results = runCachedAboaUeCodeAtPath(
     pluginSourcePath(AboaDirPlugin, AboaDirSource, AboaFilename),
-    AboaNamespace + "-augment-init",
+    "a-" + AboaNamespace + "-init",
     makeAboaUeDataDict({
       {"actor", makeAboaUeDataActorRef(*GetOwner())}}),
     true); // forceReload TODO: ### UNTIL AUTO-RELOAD IS IMPLEMENTED
@@ -52,7 +52,7 @@ void UAboaActorComponent::InitializeComponent() {
 void UAboaActorComponent::BeginPlay() {
   Super::BeginPlay();
   auto results = callLoadedAboaUeCode(
-    AboaNamespace + "-augment-begin-play",
+    "a-" + AboaNamespace + "-begin-play",
     makeAboaUeDataDict({
       {"actor", makeAboaUeDataActorRef(*GetOwner())}}));
 }
@@ -63,7 +63,7 @@ void UAboaActorComponent::EndPlay(
 ) {
   Super::EndPlay(EndPlayReason);
   auto results = callLoadedAboaUeCode(
-    AboaNamespace + "-augment-end-play",
+    "a-" + AboaNamespace + "-end-play",
     makeAboaUeDataDict({
       {"actor", makeAboaUeDataActorRef(*GetOwner())}}));
 }
@@ -76,7 +76,7 @@ void UAboaActorComponent::TickComponent(
 ) {
   Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
   auto results = callLoadedAboaUeCode(
-    AboaNamespace + "-augment-tick",
+    "a-" + AboaNamespace + "-tick",
     makeAboaUeDataDict({
       {"actor", makeAboaUeDataActorRef(*GetOwner())},
       {"delta", makeAboaUeDataFloat(DeltaTime)}}));
@@ -86,7 +86,7 @@ void UAboaActorComponent::TickComponent(
 void UAboaActorComponent::UninitializeComponent() {
   Super::UninitializeComponent();
   auto results = callLoadedAboaUeCode(
-    AboaNamespace + "-augment-uninit",
+    "a-" + AboaNamespace + "-init",
     makeAboaUeDataDict({
       {"actor", makeAboaUeDataActorRef(*GetOwner())}}));
 }

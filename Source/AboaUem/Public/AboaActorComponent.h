@@ -31,10 +31,10 @@ public:
     FString AboaNamespace;
 
   // UActorComponent overrides
-  virtual void InitializeComponent();
-  //virtual void ReadyForReplication(); TODO: do we need this?
-  virtual void BeginPlay();
-  virtual void EndPlay(const EEndPlayReason::Type EndPlayReason);
-  virtual void UninitializeComponent();
-  virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction *ThisTickFunction);
+  virtual void InitializeComponent() override;
+  //virtual void ReadyForReplication() override; TODO: do we need this?
+  virtual void BeginPlay() override;
+  virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+  virtual void UninitializeComponent() override;
+  virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction *ThisTickFunction) override;
 };
