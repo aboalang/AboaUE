@@ -37,4 +37,7 @@ public:
   virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
   virtual void UninitializeComponent() override;
   virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction *ThisTickFunction) override;
+
+  struct State {}; // intended for override
+  virtual void ReadState(const State&);
 };

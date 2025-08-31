@@ -100,3 +100,12 @@ void UAboaActorComponent::UninitializeComponent() {
     makeAboaUeDataDict({
       {"actor", makeAboaUeDataActorRef(*GetOwner())}}));
 }
+
+// virtual
+void UAboaActorComponent::ReadState(const State& state) {
+  auto results = callLoadedAboaUeCode(
+    "a-" + AboaNamespace + "-read-state",
+    makeAboaUeDataDict({
+      {"actor", makeAboaUeDataActorRef(*GetOwner())},
+      {"state", makeAboaUeDataVoidPtr(&state)}}));
+}
