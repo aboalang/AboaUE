@@ -38,7 +38,7 @@
 #include <string>
 #include <string_view>
 
-#define ABOA_TRACING 0
+#define ABOAUE_TRACING 0
 
 DECLARE_LOG_CATEGORY_EXTERN(LogAboaUE, Log, All);
 DEFINE_LOG_CATEGORY(LogAboaUE);
@@ -765,7 +765,7 @@ public:
       mutHandler = proc;
       s7_gc_protect(session, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
       inputcomp.BindAction(action, event, this, &UInputBinding::HandleAction);
-#if ABOA_TRACING
+#if ABOAUE_TRACING
       UE_LOG(LogAboaUE, Display,
         TEXT("TRACE C++ BindAction %s session %d handler %d"),
         event == EInputEvent::IE_Pressed ? TEXT("Pressed") : TEXT("not Pressed"),
@@ -784,7 +784,7 @@ public:
       mutHandler = proc;
       s7_gc_protect(session, mutHandler); // TODO: @@@ PROTECTED INDEFINITELY
       inputcomp.BindTouch(event, this, &UInputBinding::HandleEvent);
-#if ABOA_TRACING
+#if ABOAUE_TRACING
       UE_LOG(LogAboaUE, Display,
         TEXT("TRACE C++ BindEventHandler %s session %d handler %d"),
         event == EInputEvent::IE_Pressed ? TEXT("Pressed") : TEXT("not Pressed"),
@@ -794,7 +794,7 @@ public:
   }
   void HandleAction() {
     if (session && mutHandler) {
-#if ABOA_TRACING
+#if ABOAUE_TRACING
     UE_LOG(LogAboaUE, Display,
       TEXT("TRACE C++ HandleAction session %d handler %d"),
       session, mutHandler);
@@ -807,7 +807,7 @@ public:
     FVector           const Location
   ) {
     if (session && mutHandler) {
-#if ABOA_TRACING
+#if ABOAUE_TRACING
     UE_LOG(LogAboaUE, Display,
       TEXT("TRACE C++ HandleEvent session %d handler %d"),
       session, mutHandler);
@@ -974,13 +974,13 @@ ue_hook_on_world_begin_play(aboa_session session, aboa_pointer args) -> aboa_poi
     return std::get<1>(arghandler).pointer;
   auto const handler = std::get<0>(arghandler).pointer;
   s7_gc_protect(session, handler); // TODO: @@@ PROTECTED INDEFINITELY
-#if ABOA_TRACING
+#if ABOAUE_TRACING
   UE_LOG(LogAboaUE, Display, TEXT("TRACE C++ %s"),
     ANSI_TO_TCHAR(name_ue_hook_on_world_begin_play));
 #endif
   FWorldDelegates::OnWorldInitializedActors.AddLambda(
     [session, handler](const UWorld::FActorsInitializedParams & params) {
-#if ABOA_TRACING
+#if ABOAUE_TRACING
       UE_LOG(LogAboaUE, Display, TEXT("TRACE C++ on world actors initialized"));
 #endif
       auto const world = params.World;
@@ -1787,7 +1787,7 @@ auto bootAboaUe() -> AboaUeMutant {
   FString const aboaPath = PluginSubpath(
     ANSI_TO_TCHAR("AboaUE"),
     ANSI_TO_TCHAR("Source/aboa"));
-#if ABOA_TRACING
+#if ABOAUE_TRACING
   UE_LOG(LogAboaUE, Display,
     TEXT("BEGIN listing aboa path %s"), *aboaPath);
   const FString result =

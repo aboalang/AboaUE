@@ -14,7 +14,7 @@
 
 #include <set>
 
-#define ALK_TRACING 0
+#define ABOAUE_TRACING 0
 
 DECLARE_LOG_CATEGORY_EXTERN(LogAlkUeHelper, Log, All);
 DEFINE_LOG_CATEGORY(LogAlkUeHelper);
@@ -47,7 +47,7 @@ static auto FindAllMutWorlds(
     for (auto mutIter = contexts->begin(); mutIter != contexts->end(); ++mutIter) {
       auto const world = (*mutIter).World();
       if (world) {
-#if ALK_TRACING
+#if ABOAUE_TRACING
         UE_LOG(LogAlkUeHelper, Display,
           TEXT("TRACE C++ found world context %s"),
           *(world->OriginalWorldName.ToString()));
@@ -63,7 +63,7 @@ static auto FindAllMutWorlds(
       if (client) {
         auto const world = client->GetWorld();
         if (world) {
-#if ALK_TRACING
+#if ABOAUE_TRACING
           UE_LOG(LogAlkUeHelper, Display,
             TEXT("TRACE C++ found viewport client world %s"),
             *(world->OriginalWorldName.ToString()));
@@ -84,7 +84,7 @@ static auto ApplyLambdaOnAllWorlds(
   std::for_each(worlds.begin(), worlds.end(),
     [&lambda](UWorld * const & world) {
       if (world) {
-#if ALK_TRACING
+#if ABOAUE_TRACING
         UE_LOG(LogAlkUeHelper, Display,
           TEXT("TRACE C++ applying lambda to world %s"),
           *(world->OriginalWorldName.ToString()));
@@ -110,7 +110,7 @@ auto PrimaryWorldOrError(
         if (mutName != "None")
 #endif
           mutPrimary = mutWorld;
-#if ALK_TRACING
+#if ABOAUE_TRACING
         UE_LOG(LogAlkUeHelper, Display, TEXT("TRACE C++ found World %s"), *mutName);
 #endif
       }
@@ -198,7 +198,7 @@ PrintStringToScreen(
     if (!wor)
       return false;
   }
-#if ALK_TRACING
+#if ABOAUE_TRACING
   UE_LOG(LogAlkUeHelper, Display, TEXT("TRACE C++ %s world %s \"%s\""),
     ANSI_TO_TCHAR(name_PrintStringToScreen),
     *(wor->OriginalWorldName.ToString()),
