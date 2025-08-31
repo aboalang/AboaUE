@@ -36,6 +36,8 @@ UAboaActorComponent::~UAboaActorComponent()
 // virtual
 void UAboaActorComponent::InitializeComponent() {
   Super::InitializeComponent();
+  if (GetOwner()->IsHidden())
+    return;
   auto results = runCachedAboaUeCodeAtPath(
     pluginSourcePath(AboaDirPlugin, AboaDirSource, AboaFilename),
     "a-" + AboaNamespace + "-init",
@@ -51,6 +53,8 @@ void UAboaActorComponent::InitializeComponent() {
 // virtual
 void UAboaActorComponent::BeginPlay() {
   Super::BeginPlay();
+  if (GetOwner()->IsHidden())
+    return;
   auto results = callLoadedAboaUeCode(
     "a-" + AboaNamespace + "-begin-play",
     makeAboaUeDataDict({
@@ -62,6 +66,8 @@ void UAboaActorComponent::EndPlay(
   const EEndPlayReason::Type EndPlayReason
 ) {
   Super::EndPlay(EndPlayReason);
+  if (GetOwner()->IsHidden())
+    return;
   auto results = callLoadedAboaUeCode(
     "a-" + AboaNamespace + "-end-play",
     makeAboaUeDataDict({
@@ -75,6 +81,8 @@ void UAboaActorComponent::TickComponent(
   FActorComponentTickFunction * ThisTickFunction
 ) {
   Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+  if (GetOwner()->IsHidden())
+    return;
   auto results = callLoadedAboaUeCode(
     "a-" + AboaNamespace + "-tick",
     makeAboaUeDataDict({
@@ -85,8 +93,10 @@ void UAboaActorComponent::TickComponent(
 // virtual
 void UAboaActorComponent::UninitializeComponent() {
   Super::UninitializeComponent();
+  if (GetOwner()->IsHidden())
+    return;
   auto results = callLoadedAboaUeCode(
-    "a-" + AboaNamespace + "-init",
+    "a-" + AboaNamespace + "-uninit",
     makeAboaUeDataDict({
       {"actor", makeAboaUeDataActorRef(*GetOwner())}}));
 }
