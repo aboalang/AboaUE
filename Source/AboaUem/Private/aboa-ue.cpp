@@ -1883,7 +1883,12 @@ auto callAboaUeCode(
         break;
       }
       case AboaUeDataType::String : {
-        // TODO: ### IMPLEMENT TYPE
+        auto str = ueStringPtrFromAny(ref.any);
+        if (!str) UE_LOG(LogAboaUE, Error,
+          TEXT("runAboaUeCode(...) arg type is not a string"))
+        else
+          s7value = s7_make_string(
+            mutant.session, TCHAR_TO_ANSI(**str));
         break;
       }
       case AboaUeDataType::UobjectPtr : {
