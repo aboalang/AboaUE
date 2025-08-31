@@ -60,5 +60,5 @@ auto ueVectorArrayPtrFromAny(
 
 auto ueVoidPtrFromAny(
     std::any const & a) -> void const * {
-  return ptrFromAny<UObject>(a);
+  return ptrFromAny<void>(a);
 }

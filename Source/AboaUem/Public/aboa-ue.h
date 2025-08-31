@@ -169,6 +169,14 @@ aboaue_apply_procedure(
 ) -> void;
 
 auto ABOAUEM_API
+aboaue_arg_c_pointer_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
+  int          const index,
+  char const * const name
+) -> std::variant<aboa_pointer_valid,aboa_pointer_error>;
+
+auto ABOAUEM_API
 aboaue_arg_hash_table_or_error(
   aboa_session  const session,
   aboa_pointer  const args,

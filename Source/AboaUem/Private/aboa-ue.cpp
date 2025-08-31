@@ -58,20 +58,6 @@ aboaue_arg_boolean_or_error(
 }
 
 static auto
-aboaue_arg_c_pointer_or_error(
-  aboa_session const session,
-  aboa_pointer const arg,
-  int          const index,
-  char const * const name
-) -> std::variant<aboa_pointer_valid,aboa_pointer_error> {
-  if (s7_is_c_pointer(arg))
-    return aboa_pointer_valid({arg});
-  else
-    return aboa_pointer_error({s7_wrong_type_arg_error(
-      session, name, index, arg, "a C pointer")});
-}
-
-static auto
 aboaue_arg_real_or_error(
   aboa_session const session,
   aboa_pointer const arg,
@@ -1925,6 +1911,7 @@ auto callAboaUeCode(
       }
       case AboaUeDataType::VoidPtr : {
         auto op = ueVoidPtrFromAny(ref.any);
+        // TODO: ### value can be null, but also null if incorrect type
         s7value = s7_make_c_pointer(
           mutant.session, const_cast<void*>(op));
         break;
@@ -2120,6 +2107,19 @@ auto aboaue_apply_procedure(
   aboa_pointer const args
 ) -> void {
   s7_apply_function(session, proc, args);
+}
+
+auto aboaue_arg_c_pointer_or_error(
+  aboa_session const session,
+  aboa_pointer const arg,
+  int          const index,
+  char const * const name
+) -> std::variant<aboa_pointer_valid,aboa_pointer_error> {
+  if (s7_is_c_pointer(arg))
+    return aboa_pointer_valid({arg});
+  else
+    return aboa_pointer_error({s7_wrong_type_arg_error(
+      session, name, index, arg, "a C pointer")});
 }
 
 auto aboaue_arg_hash_table_or_error(
