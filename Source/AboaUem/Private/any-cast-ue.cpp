@@ -38,14 +38,14 @@ auto ueMapNameUptrFromAny(
   return ptrFromAny<TMap<FName,TObjectPtr<UObject>>>(a);
 }
 
-auto ueStringPtrFromAny(
-    std::any const & a) -> FString const * {
-  return ptrFromAny<FString>(a);
-}
-
 auto ueObjectPtrFromAny(
     std::any const & a) -> UObject const * {
   return ptrFromAny<UObject>(a);
+}
+
+auto ueStringPtrFromAny(
+    std::any const & a) -> FString const * {
+  return ptrFromAny<FString>(a);
 }
 
 auto ueVectorPtrFromAny(
@@ -56,4 +56,9 @@ auto ueVectorPtrFromAny(
 auto ueVectorArrayPtrFromAny(
     std::any const & a) -> TArray<FVector> const * {
   return ptrFromAny<TArray<FVector> >(a);
+}
+
+auto ueVoidPtrFromAny(
+    std::any const & a) -> void const * {
+  return ptrFromAny<UObject>(a);
 }

@@ -36,7 +36,7 @@ struct AboaUeCode {
 enum struct AboaUeDataType {
   Nothing,
   ActorRef, Bool, Float, MapNameUptr, String,
-  UobjectPtr, UobjectRef, Vector, VectorArray
+  UobjectPtr, UobjectRef, Vector, VectorArray, VoidPtr
 };
 
 struct AboaUeDataRef {
@@ -107,6 +107,9 @@ makeAboaUeDataVector(FVector const &) -> AboaUeDataRef;
 
 auto ABOAUEM_API
 makeAboaUeDataVectorArray(TArray<FVector> const &) -> AboaUeDataRef;
+
+auto ABOAUEM_API
+makeAboaUeDataVoidPtr(void const *) -> AboaUeDataRef;
 
 auto ABOAUEM_API
 floatFromAboaUeDataDict(

@@ -1923,6 +1923,12 @@ auto callAboaUeCode(
           mutant.session, vap ? *vap : TArray<FVector>());
         break;
       }
+      case AboaUeDataType::VoidPtr : {
+        auto op = ueVoidPtrFromAny(ref.any);
+        s7value = s7_make_c_pointer(
+          mutant.session, const_cast<void*>(op));
+        break;
+      }
     }
     //UE_LOG(LogAboaUE, Error, TEXT("s7_define_variable %s %d"), *arg.first, &ref.any)
     auto argName = std::string("arg--") + TCHAR_TO_ANSI(*key);
@@ -1996,6 +2002,10 @@ auto makeAboaUeDataVector(FVector const & data) -> AboaUeDataRef {
 
 auto makeAboaUeDataVectorArray(TArray<FVector> const & data) -> AboaUeDataRef {
   return {&data, AboaUeDataType::VectorArray};
+}
+
+auto makeAboaUeDataVoidPtr(void const * data) -> AboaUeDataRef {
+  return {data, AboaUeDataType::VoidPtr};
 }
 
 static void logErrorMap(
