@@ -33,6 +33,11 @@ auto ueFloatPtrFromAny(
   return ptrFromAny<float>(a);
 }
 
+auto ueMapNameStringFromAny(
+    std::any const & a) -> TMap<FName,FString> const * {
+  return ptrFromAny<TMap<FName,FString>>(a);
+}
+
 auto ueMapNameUptrFromAny(
     std::any const & a) -> TMap<FName,TObjectPtr<UObject>> const * {
   return ptrFromAny<TMap<FName,TObjectPtr<UObject>>>(a);

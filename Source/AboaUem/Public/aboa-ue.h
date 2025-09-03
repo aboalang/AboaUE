@@ -35,8 +35,8 @@ struct AboaUeCode {
 
 enum struct AboaUeDataType {
   Nothing,
-  ActorRef, Bool, Float, MapNameUptr, String,
-  UobjectPtr, UobjectRef, Vector, VectorArray
+  ActorRef, Bool, Float, MapNameUptr, MapNameString,
+  String, UobjectPtr, UobjectRef, Vector, VectorArray
 };
 
 struct AboaUeDataRef {
@@ -89,6 +89,9 @@ makeAboaUeDataActorRef(AActor const &) -> AboaUeDataRef;
 
 auto ABOAUEM_API
 makeAboaUeDataFloat(float const &) -> AboaUeDataRef;
+
+auto ABOAUEM_API
+makeAboaUeDataMapNameString(TMap<FName,FString> const &) -> AboaUeDataRef;
 
 auto ABOAUEM_API
 makeAboaUeDataMapNameUptr(TMap<FName,TObjectPtr<UObject>> const &) -> AboaUeDataRef;
@@ -210,7 +213,7 @@ auto ABOAUEM_API
 aboaue_string_map_from_hash_table(
   aboa_session  const session,
   aboa_pointer  const args
-) -> TMap<FString,FString>;
+) -> TMap<FName,FString>;
 
 auto ABOAUEM_API aboaue_list_empty(
   aboa_session) -> aboa_pointer;

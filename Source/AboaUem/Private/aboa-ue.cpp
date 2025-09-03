@@ -206,6 +206,20 @@ aboaue_arg_typed_mut_or_error(
 }
 
 static auto
+s7_hash_table_from_ue_map_name_string(
+  aboa_session        const   session,
+  TMap<FName,FString> const & map
+) -> aboa_pointer {
+  auto s7ht = s7_make_hash_table(session, map.Num());
+  for (auto & entry : map) {
+    s7_hash_table_set(session, s7ht,
+      s7_make_symbol( session, TCHAR_TO_ANSI(*entry.Key.ToString())),
+      s7_make_string( session, TCHAR_TO_ANSI(*entry.Value)));
+  }
+  return s7ht;
+}
+
+static auto
 s7_hash_table_from_ue_map_name_uptr(
   aboa_session                    const   session,
   TMap<FName,TObjectPtr<UObject>> const & map
@@ -213,6 +227,7 @@ s7_hash_table_from_ue_map_name_uptr(
   auto s7ht = s7_make_hash_table(session, map.Num());
   for (auto & entry : map) {
     s7_hash_table_set(  session, s7ht,
+      // TODO: ### SHOULD BE s7_make_symbol? CHECK USERS FIRST
       s7_make_string(   session, TCHAR_TO_ANSI(*entry.Key.ToString())),
       s7_make_c_pointer(session, entry.Value.Get()));
   }
@@ -1874,6 +1889,14 @@ auto callAboaUeCode(
           s7value = s7_make_real(mutant.session, *fp);
         break;
       }
+      case AboaUeDataType::MapNameString : {
+        auto map = ueMapNameStringFromAny(ref.any);
+        if (!map) UE_LOG(LogAboaUE, Error,
+          TEXT("runAboaUeCode(...) arg type is not MapNameString"));
+        s7value = s7_hash_table_from_ue_map_name_string(
+          mutant.session, map ? *map : TMap<FName,FString>());
+        break;
+      }
       case AboaUeDataType::MapNameUptr : {
         auto map = ueMapNameUptrFromAny(ref.any);
         if (!map) UE_LOG(LogAboaUE, Error,
@@ -1970,6 +1993,12 @@ auto makeAboaUeDataActorRef(AActor const & data) -> AboaUeDataRef {
 
 auto makeAboaUeDataFloat(float const & data) -> AboaUeDataRef {
   return {&data, AboaUeDataType::Float};
+}
+
+auto makeAboaUeDataMapNameString(
+    TMap<FName,FString> const & data
+) -> AboaUeDataRef {
+  return {&data, AboaUeDataType::MapNameString};
 }
 
 auto makeAboaUeDataMapNameUptr(
@@ -2207,16 +2236,16 @@ aboaue_arg_typed_or_error(
 auto aboaue_string_map_from_hash_table(
   aboa_session const session,
   aboa_pointer const ht
-) -> TMap<FString,FString> {
-  TMap<FString,FString> result;
+) -> TMap<FName,FString> {
+  TMap<FName,FString> result;
   auto iter = s7_make_iterator(session, ht);
   for (int i = 0; i < 999999; i++) { // !!! prevent endless loop
     auto pair = s7_iterate(session, iter);
     // !!! ^ note that s7_iterate must be called before ...is_at_end is set
     if (s7_iterator_is_at_end(session, iter))
       break;
-    result.Add(s7_symbol_name(s7_car(pair)),
-               s7_string(     s7_cdr(pair)));
+    result.Add(FName(s7_symbol_name(s7_car(pair))),
+                     s7_string(     s7_cdr(pair)));
   }
   return result;
 }
