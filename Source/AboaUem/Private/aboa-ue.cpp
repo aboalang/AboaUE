@@ -1054,18 +1054,18 @@ static auto const name_ue_player_controller_possess
 static auto            ue_player_controller_possess(
   aboa_session session, aboa_pointer args
 ) -> aboa_pointer {
-  auto const world = CurrentPlayWorld();
-  if (!world)
-    return s7_f(session);
   auto const argindex = aboaue_arg_integer_or_error(
     session, s7_car(args), 1, "index");
-  if (argindex.index() == 1) // !!! aboaue_arg_typed_or_error already checks for null
+  if (argindex.index() == 1)
     return std::get<1>(argindex).pointer;
   auto const argpawn = aboaue_arg_typed_or_error<APawn>(
     session, args, 2, "pawn");
   if (argpawn.index() == 1) // !!! aboaue_arg_typed_or_error already checks for null
     return std::get<1>(argpawn).pointer;
   auto const pawn = std::get<0>(argpawn);
+  auto const world = pawn->GetWorld();
+  if (!world)
+    return s7_f(session);
   auto playcont = UGameplayStatics::GetPlayerController(
     world, std::get<0>(argindex));
   if (!playcont)
@@ -1373,7 +1373,7 @@ static auto            ue_world_current_spawn_actor(
 ) -> aboa_pointer {
   auto const world = CurrentPlayWorld();
   if (!world)
-    return s7_f(session); // !!! aboaue_arg_typed_or_error already checks for null
+    return s7_f(session);
   auto const argclass = aboaue_arg_typed_or_error<UClass>(
     session, args, 1, "class");
   if (argclass.index() == 1)
